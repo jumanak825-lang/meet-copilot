@@ -1,0 +1,6 @@
+faster-whisper>=1.0
+PyAudioWPatch>=0.2.12
+numpy
+pymupdf
+pypdf
+python-docx

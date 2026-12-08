@@ -1,0 +1,11 @@
+# Your personal documents never get committed
+docs/*
+!docs/.gitkeep
+
+# Call transcripts / suggested answers
+sessions/
+
+# Environment & caches
+.venv/
+__pycache__/
+*.pyc
