@@ -22,10 +22,38 @@ def title(text, spoken=True):
 
 class Coverage(unittest.TestCase):
     def test_cards_loaded_and_personal_ones_held_back(self):
-        self.assertEqual(len(ALL.cards), 101)
+        self.assertEqual(len(ALL.cards), 115)
         personal = [c["t"] for c in ALL.cards if c.get("p")]
         self.assertEqual(len(personal), 6, personal)
-        self.assertEqual(len(INDEX.cards), 95)
+        self.assertEqual(len(INDEX.cards), 109)
+
+    def test_content_of_the_reference_links(self):
+        """What the BCCI links actually teach: each question reaches the card that covers it."""
+        cases = {
+            "what was intel's first memory chip": "What were the first memory chips? Intel 3101, 1103 and the 1T-cell parts",
+            "tell me about the intel 1103": "What were the first memory chips? Intel 3101, 1103 and the 1T-cell parts",
+            "how did magnetic core memory work": "How was memory built before DRAM?",
+            "what is a williams tube": "How was memory built before DRAM?",
+            "what are ras and cas": "What is address multiplexing, and what are RAS and CAS?",
+            "why is the address multiplexed": "What is address multiplexing, and what are RAS and CAS?",
+            "what is a soft error": "What are soft errors in DRAM?",
+            "how do alpha particles affect dram": "What are soft errors in DRAM?",
+            "what is a voltage down converter": "How did DRAM circuit design evolve from 1K to gigabits?",
+            "what is a 4f2 cell": "How has the DRAM cell kept shrinking? 8F2, 6F2, 4F2 and the capacitor",
+            "what is dennard scaling": "Who invented DRAM and why does the patent matter?",
+            "explain redirection and pipes": "Explain redirection, pipes and filters in the shell",
+            "what does 2>&1 mean": "Explain redirection, pipes and filters in the shell",
+            "how do you write a bash script": "How do you write a simple bash script?",
+            "what does @reboot do in cron": "What are the cron fields, operators and special strings?",
+            "how do you read a unified diff": "How do you read diff output?",
+            "what are vim text objects": "Vim motions, operators and text objects",
+            "what is the difference between a list and a tuple": "Python data types and language basics",
+            "what are args and kwargs": "Python data types and language basics",
+            "relative versus absolute path": "How do you move around the filesystem and manage files?",
+        }
+        for ask, want in cases.items():
+            with self.subTest(ask=ask):
+                self.assertEqual(title(ask), want)
 
     def test_the_eight_listed_interview_questions(self):
         cases = {
