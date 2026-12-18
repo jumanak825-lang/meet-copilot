@@ -602,7 +602,11 @@
    "graphics memory",
    "mobile memory",
    "high bandwidth memory",
-   "memory types"
+   "memory types",
+   "hbm ai accelerators",
+   "why hbm",
+   "hbm for ai",
+   "ai accelerator memory"
   ],
   "a": "LPDDR trims I/O power, uses lower voltages and adds deep power-down and partial-array self-refresh for mobile. GDDR runs a narrow bus very fast with aggressive I/O for graphics. HBM stacks DRAM dies with through-silicon vias on a wide, slow interface beside the processor, giving enormous bandwidth at low energy per bit. All three are still 1T1C arrays underneath.",
   "k": [
@@ -1135,8 +1139,8 @@
   "q": [
    "known good die",
    "kgd",
-   "stacked die",
-   "hbm test",
+   "stacked die test",
+   "hbm stack test",
    "tsv",
    "3d stack",
    "die level test"

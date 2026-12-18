@@ -80,7 +80,9 @@ PERSONAL_RE = re.compile(
     r"|your (own )?(research|project|projects|thesis|internship|experience|background|cv|resume|paper"
     r"|papers|work|role|team|strengths?|weakness(es)?|goals?|career|education|degree|motivation|story)"
     r"|(a|the) time (when )?you|have you (ever )?|did you (ever )?|what did you|how did you"
-    r"|where do you see yourself|what are you (proud|passionate|looking))")
+    r"|where do you see yourself|what are you (proud|passionate|looking)"
+    r"|\byou\s+(\w+ed|used|built|made|did|chose|picked|found|learnt|wrote|ran|tried)\b"
+    r"|\bi (see|noticed|saw|read)\b)")
 
 
 def norm(s):

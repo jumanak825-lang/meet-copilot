@@ -186,6 +186,23 @@ class Window(unittest.TestCase):
         self.app.poll()
         self.assertNotIn("STALE", self.app.answer.get("1.0", "end"))
 
+    def test_acknowledgement_after_a_question_does_nothing(self):
+        """Mock interview: 'Good.' right after tRCD replaced the answer with the 'good hypothesis' card."""
+        first = self.hear("What are tRCD, tRP and tRAS?")
+        for ack in ["Good.", "Great, thank you.", "That makes sense.", "Okay.", "Right, I see."]:
+            with self.subTest(ack=ack):
+                self.assertEqual(self.hear(ack), first)
+                self.assertIsNone(self.app.pending_auto)
+        self.assertEqual(self.claude.asked, [])
+
+    def test_mock_interview_lines(self):
+        """Lines from the 18 Dec mock interview that went wrong."""
+        shown = self.hear("So tell me about HBM and why it is used in AI accelerators.")
+        self.assertIn("LPDDR, GDDR and HBM", shown)
+        self.hear("I see you used Sentaurus for a FinFET design.")
+        self.hear("Walk me through what you optimised.")
+        self.assertIsNotNone(self.app.pending_auto, "her own project must go to Claude, not a card")
+
     def test_typed_question_prepared(self):
         self.app.entry.insert(0, "what is a shmoo plot")
         self.app.ask_typed()
