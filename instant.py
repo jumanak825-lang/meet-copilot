@@ -229,7 +229,7 @@ class Index:
             return h["strong"] >= 1
         if h["terms"] == 2:                    # both words must count: "work" alone is not "MOSFET works"
             return h["strong"] >= 1.5
-        return h["strong"] / h["terms"] >= 0.4
+        return h["strong"] / h["terms"] >= 0.5    # 0.4 let "gate-all-around transistors" reach the MOSFET card
 
     def answer(self, text, spoken=True):
         """Best trusted card for a question, or None. Returns (card, ms)."""

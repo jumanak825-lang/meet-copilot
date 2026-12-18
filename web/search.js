@@ -208,7 +208,7 @@
     if (hit.exact) return true;
     if (hit.terms === 1) return hit.strong >= 1;
     if (hit.terms === 2) return hit.strong >= 1.5;   // both words must count: "work" alone is not "MOSFET works"
-    return hit.strong / hit.terms >= 0.4;
+    return hit.strong / hit.terms >= 0.5;   // 0.4 let "gate-all-around transistors" reach the MOSFET card
   }
 
   /* Second tier: when nothing matches strictly, find the nearest cards anyway, so a
