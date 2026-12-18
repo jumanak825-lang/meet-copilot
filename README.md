@@ -113,6 +113,7 @@ run.bat --whisper small.en     # more accurate speech recognition (slower: tiny.
 run.bat --model haiku          # Claude model alias: sonnet (default) | haiku | opus
 run.bat --name "Your Name"     # lets Claude phrase answers as you
 run.bat --threshold 0.01       # raise if background noise keeps triggering the green dot
+run.bat --no-warm              # skip the warm-up Claude call at launch and every 4 idle minutes
 ```
 
 ## Tips & troubleshooting
