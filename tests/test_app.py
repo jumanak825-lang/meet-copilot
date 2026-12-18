@@ -66,6 +66,22 @@ class LoadDocs(unittest.TestCase):
         self.assertNotIn("Sentaurus", text)
 
 
+class QuestionDetection(unittest.TestCase):
+    def test_requests_and_questions_trigger(self):
+        for s in ["walk me through your FinFET project", "so tell me about HBM", "what is EUV lithography",
+                  "okay, next topic: explain chiplets", "can you talk about high-k metal gate",
+                  "I see you used Sentaurus", "give me an example of a yield excursion",
+                  "describe a challenge you faced", "and how about LPDDR5", "define guard band"]:
+            with self.subTest(s=s):
+                self.assertTrue(app.QUESTION_RE.search(s))
+
+    def test_small_talk_does_not(self):
+        for s in ["okay great", "yes that makes sense", "thank you", "let me share my screen",
+                  "we are a memory test team in Bangalore", "nice to meet you"]:
+            with self.subTest(s=s):
+                self.assertFalse(app.QUESTION_RE.search(s))
+
+
 class FakeClaude:
     def __init__(self):
         self.gen, self.asked, self.cancelled = 0, [], 0

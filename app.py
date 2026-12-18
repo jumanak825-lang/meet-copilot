@@ -364,7 +364,13 @@ class Claude:
 # ---------------------------------------------------------------- UI
 QUESTION_RE = re.compile(
     r"\?|^(what|why|how|when|where|who|which|can|could|would|will|do|does|did|is|are|was|were|"
-    r"should|have|has|tell me|explain|so what|walk us|talk about|describe)\b", re.I)
+    r"should|have|has|tell me|explain|so what|walk us|talk about|describe)\b"
+    # Requests rarely start the line: "so tell me about HBM", "okay, next: explain chiplets".
+    r"|\b(tell (me|us)|walk (me|us) through|explain|describe|talk (me |us )?(about|through)|"
+    r"give (me|us) an? (example|overview)|what about|how about|elaborate|"
+    r"take (me|us) through|go through|share (an|a|your)|define)\b"
+    # "I see you used Sentaurus" is an invitation to talk about it.
+    r"|\b(i see|i noticed|i saw) (that )?you\b", re.I)
 
 BG, FG, DIM, ACCENT, CARD = "#14161a", "#e8e8e8", "#8a8f98", "#7cc4ff", "#1d2026"
 
