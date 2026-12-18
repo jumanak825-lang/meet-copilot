@@ -9,3 +9,7 @@ sessions/
 .venv/
 __pycache__/
 *.pyc
+docs_archive/
+node_modules/
+web/test/shots/
+package-lock.json

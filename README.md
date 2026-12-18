@@ -6,7 +6,8 @@ A small Windows desktop app that listens to a video call (Google Meet, Zoom, Tea
 - 📝 Transcribes locally on your CPU (no GPU needed, no audio leaves your laptop)
 - 🧠 Answers with Claude using your **Claude subscription** via the Claude Code CLI — no paid API key
 - 📄 Reads PDFs, Word files and text/Markdown files you drop into a folder
-- ⚡ First words of an answer appear in ~3–5 seconds
+- ⚡ **Prepared answers in under 1 ms** for 95 common DRAM / semiconductor / test / yield / Python / Linux interview questions (`kb/`)
+- ⚡ Anything else: Claude's first words in **~1.3–1.9 s** (measured on a laptop, `claude.exe`, Sonnet)
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -38,7 +39,9 @@ Voice-activity detection (energy-based, cuts at pauses)
 Speech-to-text: faster-whisper "base.en" on CPU (int8)
    │
    ▼
-Question detection ─► Claude Code CLI (`claude -p`, streaming)
+Question detection ─► prepared answer from kb/ (instant, < 1 ms)
+                     └► if no confident match, or a personal question:
+                        Claude Code CLI (`claude -p`, streaming)
                         + your documents from ./docs
    │
    ▼
@@ -46,7 +49,8 @@ Always-on-top Tkinter window shows Q / SAY / key points / analogy
 ```
 
 - Only the **other people's** voices are captured (whatever plays through your speakers). Your microphone is never recorded.
-- Every answer is generated fresh with your documents + the last ~2.5 minutes of transcript as context. Nothing is "trained"; edit the docs and restart to change what it knows.
+- **Prepared answers** (`kb/dram_interview.json`) are used only when the question clearly matches a card: most of its words must hit a card's title or aliases. Questions about *you* ("why do you want…", "tell me about a time you…", "your research…") always go to Claude, so a generic card is never read out as your own experience. The status line says which tier answered; press **F9** for a tailored Claude answer anyway.
+- Every Claude answer is generated fresh with your documents + the last ~2.5 minutes of transcript as context. Nothing is "trained"; edit the docs and restart to change what it knows.
 
 ## Requirements
 
@@ -82,7 +86,7 @@ Always-on-top Tkinter window shows Q / SAY / key points / analogy
 
 | Control | What it does |
 |---|---|
-| **F9** or **Ctrl + Shift + Space** | Answer the latest question right now (works even while the meeting window is focused; on many laptops F9 needs **Fn**) |
+| **F9** or **Ctrl + Shift + Space** | Ask Claude about the latest question right now, even if a prepared answer is showing (works even while the meeting window is focused; on many laptops F9 needs **Fn**) |
 | **Answer now** button | Same as the hotkey |
 | **Simpler** | Re-explain the last answer more simply |
 | Text box + **Ask** | Type a question if the audio was misheard |
@@ -118,14 +122,29 @@ run.bat --threshold 0.01       # raise if background noise keeps triggering the 
 - **Dot stays grey while others talk** — check you're not muted, and start the app *after* plugging in headphones/Bluetooth (it listens to the default output device at startup).
 - **Transcript is garbled** — the Whisper vocabulary hint helps with jargon: edit `WHISPER_HINT` at the top of `app.py` with terms from your field. Or try `--whisper small.en`.
 - **"Could not find the claude CLI"** — install Claude Code and make sure `claude` runs in a terminal.
+- **Stuck on "Thinking…"** — earlier versions passed the system prompt on the command line, and Windows' `claude.cmd` shim cut it at the first newline, so no answer arrived. The app now passes it with `--system-prompt-file` and prefers the native `claude.exe`. If it still hangs, run `claude -p hi` in a terminal: an expired sign-in shows there (`claude auth login` fixes it).
 - **Screen sharing** — the window is a normal window; share a single tab/window, not your whole screen, if you don't want it visible.
 - Transcripts and suggested answers of each session are saved in `sessions/` (git-ignored).
 
 ## Customising
 
 - `SYSTEM_PROMPT` in `app.py` controls the answer style (it's tuned for interviews/discussions with possibly non-technical listeners).
-- `WHISPER_HINT` primes speech recognition with domain terms.
+- `WHISPER_HINT` primes speech recognition with domain terms (DRAM, tRCD, shmoo, Cpk…). Put your own in `docs/whisper_hint.txt` to override it without editing code.
+- **Prepared answers** live in `kb/dram_interview.json`. They're generated from the web copilot's card files: edit `web/kb.js` / `web/kb2.js`, then run `node tools/export_kb.js`. Cards marked `"p": 1` are personal (HR, "your own debugging story") and are never answered from the card.
 - `MAX_DOC_CHARS` caps how much document text is sent per answer (~90k tokens by default).
+
+## Web version
+
+`web/` is the same card set as a single page: type or dictate a question and the answer appears as you type, with a Claude fallback when it runs as a Claude artifact. Open `web/index.html` in a browser.
+
+## Tests
+
+```bash
+.venv\Scripts\python -m unittest discover -s tests        # instant tier + the app window (no Claude calls)
+set MEET_COPILOT_LIVE=1 & .venv\Scripts\python -m unittest tests.test_app   # also measures Claude's first words
+cd web && npm install && npm test                          # 233 card checks, UI paths, lint
+npm run test:browser                                       # real Chrome (set CHROME_PATH if not auto-found)
+```
 
 ## Tools & libraries used
 
