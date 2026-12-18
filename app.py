@@ -85,6 +85,8 @@ def load_docs():
     for path in sorted(glob.glob(os.path.join(DOCS_DIR, "*"))):
         ext = os.path.splitext(path)[1].lower()
         name = os.path.basename(path)
+        if name.lower() == "whisper_hint.txt":   # speech-recognition vocabulary, not a document
+            continue
         try:
             if ext == ".pdf":
                 try:
