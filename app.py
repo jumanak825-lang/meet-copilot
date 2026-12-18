@@ -407,6 +407,22 @@ QUESTION_RE = re.compile(
     # "I see you used Sentaurus" is an invitation to talk about it.
     r"|\b(i see|i noticed|i saw) (that )?you\b", re.I)
 
+# "Good.", "Great, thank you.", "That makes sense." Not questions, even right after one.
+ACK_RE = re.compile(
+    r"^\W*((ok(ay)?|good|great|nice|right|sure|yes|yeah|yep|alright|all right|perfect|cool|excellent|"
+    r"interesting|fine|wonderful|fantastic|awesome|thanks?|thank you( (so|very) much)?|i see|got it|"
+    r"understood|makes sense|that makes sense|that'?s (good|great|fine|clear|helpful|interesting)|"
+    r"hm+|mm+|uh+|um+|ah+|oh)\W*)+$", re.I)
+
+
+def is_new_question(texts):
+    """texts = [newest line, newest two joined]. The NEWEST line decides: an acknowledgement
+    never triggers, even when the line before it was a question."""
+    if not texts or ACK_RE.match(texts[0].strip()):
+        return False
+    return any(QUESTION_RE.search(t) for t in texts)
+
+
 BG, FG, DIM, ACCENT, CARD = "#14161a", "#e8e8e8", "#8a8f98", "#7cc4ff", "#1d2026"
 
 
@@ -611,8 +627,9 @@ class App:
                     self.tx.insert("end", data + "\n")
                     self.tx.see("end")
                     self.log(f"THEM: {data}")
-                    if self.auto.get() and QUESTION_RE.search(self.recent_transcript(25, 3)):
-                        if not self.try_instant(self.latest_question()):
+                    texts = self.latest_question()
+                    if self.auto.get() and is_new_question(texts):
+                        if not self.try_instant(texts):
                             self.schedule_auto()
                 elif kind == "hotkey":
                     self.manual()

@@ -153,7 +153,10 @@ class RefusesToGuess(unittest.TestCase):
                     "what did you do in your internship",
                     "how did you validate your sensor model",
                     "why should we hire you for this test engineering role",
-                    "what are your strengths"]:
+                    "what are your strengths",
+                    "walk me through what you optimised",
+                    "i see you used sentaurus for a finfet design",
+                    "how did you choose the fin width"]:
             with self.subTest(ask=ask):
                 self.assertIsNone(title(ask), "a generic card would be read out as her own experience")
 

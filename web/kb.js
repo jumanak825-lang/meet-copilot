@@ -268,7 +268,7 @@ const KB = [
  f:"Follow-up: why latency has stayed flat while bandwidth has grown."},
 
 {c:"DRAM", t:"LPDDR, GDDR and HBM: what are they for?",
- q:["lpddr","gddr","hbm","graphics memory","mobile memory","high bandwidth memory","memory types"],
+ q:["lpddr","gddr","hbm","graphics memory","mobile memory","high bandwidth memory","memory types","hbm ai accelerators","why hbm","hbm for ai","ai accelerator memory"],
  a:"LPDDR trims I/O power, uses lower voltages and adds deep power-down and partial-array self-refresh for mobile. GDDR runs a narrow bus very fast with aggressive I/O for graphics. HBM stacks DRAM dies with through-silicon vias on a wide, slow interface beside the processor, giving enormous bandwidth at low energy per bit. All three are still 1T1C arrays underneath.",
  k:["LPDDR: low voltage, PASR, deep power down, mobile",
     "GDDR: very high per-pin rate, graphics cards",
@@ -510,7 +510,7 @@ const KB = [
  f:"Follow-up: how test time is traded against DPPM escape rate for VRT."},
 
 {c:"TEST", t:"What is known-good-die and why does it matter for stacked memory?",
- q:["known good die","kgd","stacked die","hbm test","tsv","3d stack","die level test"],
+ q:["known good die","kgd","stacked die test","hbm stack test","tsv","3d stack","die level test"],
  a:"Known-good-die means a bare die proven at wafer level to the same confidence as a packaged part, because once dies are stacked, one bad die ruins the whole stack. For HBM and 3D stacks the compound yield makes this decisive: eight dies at ninety-nine percent each give ninety-two percent stack yield, so wafer-level test coverage, including TSV continuity, has to be very high.",
  k:["Stack yield is the product of die yields - small losses compound fast",
     "Needs full functional and retention coverage at wafer level",
