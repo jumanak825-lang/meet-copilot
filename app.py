@@ -4,6 +4,9 @@ transcribes it locally with Whisper on CPU, and asks Claude (via your Claude
 subscription / `claude` CLI, not the paid API) for plain-language talking points
 grounded in your resume and papers in the ./docs folder.
 
+Covered technical questions are answered instantly from prepared cards in ./kb (no Claude
+round-trip); everything else goes to Claude.
+
 Run:  run.bat            (or  .venv\\Scripts\\python app.py  [--whisper small.en] [--model sonnet])
 """
 import argparse
@@ -15,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import tkinter as tk
@@ -23,18 +27,22 @@ from tkinter import scrolledtext
 
 import numpy as np
 
+from instant import format_card, load_index
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS_DIR = os.path.join(HERE, "docs")
+KB_DIR = os.path.join(HERE, "kb")              # prepared answers, matched locally
 LOG_DIR = os.path.join(HERE, "sessions")
 MAX_DOC_CHARS = 350_000          # ~90k tokens; keeps each Claude call fast
 TARGET_SR = 16_000
 # Priming vocabulary helps Whisper spell technical terms correctly.
-WHISPER_HINT = ("Interview about integrated photonics, quantum computing, QC RISE, IISc, COMSOL, "
-    "photonic crystal fibre, PCF-SPR, surface plasmon, Mach-Zehnder interferometer, "
-    "thermo-optic, electro-optic, Pockels effect, Kerr effect, lithium niobate, silicon nitride, "
-    "phase shifter, microring, waveguide, qubit, photon, Hong-Ou-Mandel, XGBoost, SHAP, "
-    "genetic algorithm, sensitivity in nanometre per RIU (refractive index unit), air hole diameter, "
-    "optoelectronics.")
+# Override without editing code: put your own terms in docs/whisper_hint.txt
+WHISPER_HINT = ("Interview about DRAM, SRAM, MOSFET, CMOS, threshold voltage, leakage, PN junction, "
+    "1T1C cell, sense amplifier, bit line, word line, refresh, retention, tRCD, tRP, tRAS, "
+    "wafer probe, final test, burn-in, March test, shmoo plot, failure bins, yield, Pareto, "
+    "Cpk, SPC, wafer map, root cause, pandas, NumPy, standard deviation, outliers, correlation, "
+    "setup and hold time, flip-flop, Linux, grep, vim, cron. Also: photonic crystal fibre, "
+    "PCF-SPR, surface plasmon, COMSOL, XGBoost, SHAP, genetic algorithm.")
 
 # ---------------------------------------------------------------- arguments
 ap = argparse.ArgumentParser()
@@ -55,17 +63,20 @@ def ui(kind, payload=None):
 
 
 def find_claude():
-    p = shutil.which("claude")
-    if p:
-        return p
-    cands = [os.path.expanduser(r"~\.local\bin\claude.exe")]
+    """Prefer a native claude.exe. The npm shim (claude.cmd) runs through cmd.exe, which is
+    slower to start; the prompt is passed by file, so either works."""
+    on_path = shutil.which("claude")
+    cands = []
+    if on_path and on_path.lower().endswith(".exe"):
+        cands.append(on_path)
+    cands.append(os.path.expanduser(r"~\.local\bin\claude.exe"))
     cands += sorted(glob.glob(os.path.expanduser(
         r"~\.vscode\extensions\anthropic.claude-code-*\resources\native-binary\claude.exe")),
         key=os.path.getmtime, reverse=True)
     for c in cands:
         if os.path.exists(c):
             return c
-    return None
+    return on_path
 
 
 def load_docs():
@@ -106,8 +117,8 @@ def load_docs():
 
 SYSTEM_PROMPT = """You are a silent, real-time interview copilot. The user is on a live video call \
 (an interview/discussion with two panelists, who may be non-technical). Panelists' speech is \
-transcribed automatically (expect recognition errors - e.g. "photonic" may appear as "phonetic", \
-"COMSOL" as "come soul" - infer what they meant). Your output is shown on the user's screen; the \
+transcribed automatically (expect recognition errors - e.g. "DRAM" may appear as "dream", \
+"tRCD" as "T R C D", "COMSOL" as "come soul" - infer what they meant). Your output is shown on the user's screen; the \
 user will glance at it and say it in their own words, so it must be instantly scannable.
 
 Identify the MOST RECENT question the panelists asked, then reply in this exact plain-text \
@@ -124,8 +135,9 @@ Rules:
 - Facts about the user (projects, numbers, roles, dates, results) must come ONLY from the \
 documents. Never invent them. Items marked [VERIFY] in the knowledge base are unconfirmed: \
 never state them as fact - instead write "(check: ...)" so she can decide.
-- Theory and general-knowledge questions (physics, photonics, quantum, ML, the program) may be \
-answered from the knowledge base AND your own expertise; be technically correct.
+- Theory and general-knowledge questions (semiconductors, DRAM, memory test, yield, statistics, \
+Python, ML, the user's research) may be answered from the knowledge base AND your own expertise; \
+be technically correct.
 - If a personal question isn't covered by the documents, start Q: line with "(not in docs)" and \
 suggest an honest answer.
 - Match depth to the asker: plain words by default; if the question itself is technical, \
@@ -255,6 +267,27 @@ class Claude:
         self.proc = None
         self.lock = threading.Lock()
         self.gen = 0
+        # The system prompt goes in a file, not on the command line: when `claude` is the npm
+        # shim (claude.cmd), cmd.exe cuts arguments at the first newline, which silently dropped
+        # every flag after the prompt - including the JSON output format - so no answer appeared.
+        f = tempfile.NamedTemporaryFile("w", suffix=".txt", prefix="meet_copilot_prompt_",
+                                        delete=False, encoding="utf-8")
+        f.write(SYSTEM_PROMPT)
+        f.close()
+        self.prompt_file = f.name
+
+    def command(self):
+        return [self.exe, "-p", "--model", ARGS.model, "--tools", "",
+                "--system-prompt-file", self.prompt_file, "--no-session-persistence",
+                "--strict-mcp-config", "--setting-sources", "",
+                "--output-format", "stream-json", "--verbose", "--include-partial-messages"]
+
+    def cancel(self):
+        """Disown whatever is running, e.g. because a prepared answer was just shown."""
+        with self.lock:
+            self.gen += 1
+            if self.proc and self.proc.poll() is None:
+                self.proc.kill()
 
     def ask(self, transcript, prior_answers, typed_question=None):
         with self.lock:
@@ -279,10 +312,8 @@ class Claude:
                     "continues the line(s) just before it). Earlier lines are context only - do not "
                     "re-answer earlier questions.\n")
 
-        cmd = [self.exe, "-p", "--model", ARGS.model, "--tools", "",
-               "--system-prompt", SYSTEM_PROMPT, "--no-session-persistence",
-               "--strict-mcp-config", "--setting-sources", "",
-               "--output-format", "stream-json", "--verbose", "--include-partial-messages"]
+        cmd = self.command()
+        t0 = time.perf_counter()
         ui("answer_start", gen)
         try:
             p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -309,6 +340,8 @@ class Claude:
             if ev.get("type") == "stream_event":
                 e = ev.get("event", {})
                 if e.get("type") == "content_block_delta" and e.get("delta", {}).get("type") == "text_delta":
+                    if not got_text:
+                        ui("first_words", (gen, time.perf_counter() - t0))
                     got_text = True
                     ui("answer_delta", (gen, e["delta"]["text"]))
             elif ev.get("type") == "result":
@@ -335,8 +368,9 @@ BG, FG, DIM, ACCENT, CARD = "#14161a", "#e8e8e8", "#8a8f98", "#7cc4ff", "#1d2026
 
 
 class App:
-    def __init__(self, root, claude, listener, doc_names):
+    def __init__(self, root, claude, listener, doc_names, index=None):
         self.root, self.claude, self.listener = root, claude, listener
+        self.index = index
         self.transcript = []            # (timestamp, text)
         self.answers = []               # finished answers
         self.cur_answer = ""
@@ -368,6 +402,8 @@ class App:
 
         docs_txt = ("Docs: " + ", ".join(doc_names)) if doc_names else \
             "No docs loaded - put your resume/papers (PDF/DOCX/TXT) in the docs folder and restart"
+        if index and index.cards:
+            docs_txt += f"  |  Prepared answers: {len(index.cards)} (instant)"
         tk.Label(root, text=docs_txt, fg=DIM if doc_names else "#ff9a7c", bg=BG,
                  font=("Segoe UI", 8), wraplength=530, justify="left", anchor="w").pack(fill="x", padx=10)
 
@@ -376,6 +412,7 @@ class App:
         self.answer.pack(fill="both", expand=True, padx=10, pady=6)
         self.answer.tag_configure("label", foreground=ACCENT, font=("Segoe UI Semibold", 11))
         self.answer.tag_configure("q", foreground=DIM, font=("Segoe UI", 10, "italic"))
+        self.answer.tag_configure("fu", foreground="#ffc46b", font=("Segoe UI", 10))
         self.answer.insert("end", "Answers appear here.\n\nTip: test it now - play a YouTube "
                                   "interview and watch the transcript below.", "q")
 
@@ -384,7 +421,8 @@ class App:
         tk.Button(row, text="Answer now (F9 / Ctrl+Shift+Space)", command=self.manual,
                   bg="#2b5d8a", fg="white", relief="flat", padx=10, pady=4).pack(side="left")
         tk.Button(row, text="Simpler", command=lambda: self.ask_typed(
-            "Re-explain your last suggestion even more simply, like to a 12-year-old."),
+            "Re-explain your last suggestion even more simply, like to a 12-year-old.",
+            force_claude=True),
                   bg=CARD, fg=FG, relief="flat", padx=8, pady=4).pack(side="left", padx=6)
         tk.Button(row, text="Clear", command=self.clear, bg=CARD, fg=FG, relief="flat",
                   padx=8, pady=4).pack(side="right")
@@ -424,17 +462,46 @@ class App:
     def prior(self):
         return "\n---\n".join(self.answers[-2:])
 
+    def latest_question(self, seconds=25):
+        """The newest line, and the newest two joined (a question is often split by a pause)."""
+        cutoff = time.time() - seconds
+        items = [t for ts, t in self.transcript if ts >= cutoff][-2:]
+        if not items:
+            return []
+        return [items[-1]] + ([" ".join(items)] if len(items) == 2 else [])
+
+    def try_instant(self, texts, spoken=True):
+        """Show a prepared answer if one genuinely fits. True if it did."""
+        if not self.index:
+            return False
+        for text in texts:
+            card, ms = self.index.answer(text, spoken=spoken)
+            if card:
+                self.claude.cancel()               # nothing older may paint over this
+                self.cancel_auto()
+                self.cur_answer = format_card(card)
+                self.render_answer()
+                self.answers.append(self.cur_answer)
+                self.log(f"PREPARED ({ms:.1f} ms):\n{self.cur_answer}")
+                self.status.config(text=f"Prepared answer in {ms:.1f} ms. F9 for a tailored one from Claude.")
+                self.dot.config(fg=DIM)
+                return True
+        return False
+
     def manual(self):
+        """F9 / Answer now: always Claude, for an answer tailored to the conversation."""
         self.cancel_auto()
         self.claude.ask(self.recent_transcript(), self.prior())
 
-    def ask_typed(self, text=None):
+    def ask_typed(self, text=None, force_claude=False):
         q = text or self.entry.get().strip()
         if not q:
             return
         self.entry.delete(0, "end")
         self.cancel_auto()
         self.log(f"TYPED: {q}")
+        if not force_claude and self.try_instant([q], spoken=False):
+            return
         self.claude.ask(self.recent_transcript(), self.prior(), typed_question=q)
 
     def clear(self):
@@ -457,9 +524,11 @@ class App:
             self.pending_auto = None
 
     def schedule_auto(self):
-        # wait a moment in case the person keeps talking; new speech reschedules
+        # A short wait in case the person keeps talking (new speech reschedules). The listener
+        # has already waited for 0.8 s of silence before this utterance was cut, so 0.5 s here
+        # is enough; it was 1.2 s, which added straight onto every answer.
         self.cancel_auto()
-        self.pending_auto = self.root.after(1200, self.fire_auto)
+        self.pending_auto = self.root.after(500, self.fire_auto)
 
     def fire_auto(self):
         self.pending_auto = None
@@ -470,9 +539,11 @@ class App:
     def render_answer(self):
         self.answer.delete("1.0", "end")
         for line in self.cur_answer.splitlines(keepends=True):
-            m = re.match(r"^(Q:|SAY:|ANALOGY:)(.*)", line, re.S)
+            m = re.match(r"^(Q:|SAY:|ANALOGY:|FOLLOW-UP:)(.*)", line, re.S)
             if m and m.group(1) == "Q:":
                 self.answer.insert("end", line, "q")
+            elif m and m.group(1) == "FOLLOW-UP:":
+                self.answer.insert("end", line, "fu")
             elif m:
                 self.answer.insert("end", m.group(1), "label")
                 self.answer.insert("end", m.group(2))
@@ -498,7 +569,8 @@ class App:
                     self.tx.see("end")
                     self.log(f"THEM: {data}")
                     if self.auto.get() and QUESTION_RE.search(self.recent_transcript(25, 3)):
-                        self.schedule_auto()
+                        if not self.try_instant(self.latest_question()):
+                            self.schedule_auto()
                 elif kind == "hotkey":
                     self.manual()
                 elif kind == "answer_start":
@@ -508,6 +580,10 @@ class App:
                     self.answer.delete("1.0", "end")
                     self.answer.insert("end", "Thinking...", "q")
                     self.dot.config(fg=ACCENT)
+                elif kind == "first_words":
+                    gen, secs = data
+                    if gen == self.claude.gen:
+                        self.status.config(text=f"Claude: first words in {secs:.1f} s")
                 elif kind == "answer_delta":
                     gen, t = data
                     if gen == self.claude.gen:
@@ -533,15 +609,20 @@ def main():
         print("Could not find the `claude` CLI. Install Claude Code and log in first.")
         sys.exit(1)
     docs, names = load_docs()
+    index = load_index(KB_DIR)
     print(f"Claude CLI: {exe}\nLoaded {len(names)} docs ({len(docs):,} chars): {names}")
+    print(f"Prepared answers: {len(index.cards)} cards from {KB_DIR}")
 
     audio_q = queue.Queue()
     listener = Listener(audio_q)
     hint = WHISPER_HINT
+    hint_file = os.path.join(DOCS_DIR, "whisper_hint.txt")
+    if os.path.exists(hint_file):
+        hint = open(hint_file, encoding="utf-8").read().strip() or WHISPER_HINT
     transcriber = Transcriber(audio_q, hint)
 
     root = tk.Tk()
-    app = App(root, Claude(exe, docs), listener, names)
+    app = App(root, Claude(exe, docs), listener, names, index)
     listener.start()
     transcriber.start()
 

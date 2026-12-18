@@ -1,0 +1,2266 @@
+[
+ {
+  "c": "SEMI",
+  "t": "How does a PN junction work?",
+  "q": [
+   "pn junction",
+   "diode",
+   "depletion region",
+   "built-in potential",
+   "forward bias",
+   "reverse bias",
+   "breakdown",
+   "zener",
+   "avalanche"
+  ],
+  "a": "A PN junction is p-type silicon meeting n-type silicon. Carriers diffuse across, leave fixed ionised dopants behind, and form a depletion region with a built-in potential of about 0.7 volts in silicon. Forward bias shrinks that region and current rises exponentially; reverse bias widens it and only a small saturation and generation current flows, which roughly doubles every 10 degrees C.",
+  "k": [
+   "Built-in potential ~0.7 V in Si, set by doping on both sides",
+   "Forward: I = Is(exp(qV/nkT) - 1), exponential",
+   "Reverse: small leakage, thermally activated, doubles per ~10 C",
+   "Breakdown by avalanche multiplication, or Zener tunnelling in heavily doped thin junctions",
+   "In DRAM the storage node's reverse-biased junction leakage is a retention loss path"
+  ],
+  "f": "Follow-up: how junction leakage limits DRAM retention, and why it gets worse hot."
+ },
+ {
+  "c": "SEMI",
+  "t": "Explain how a MOSFET works.",
+  "q": [
+   "mosfet",
+   "transistor operation",
+   "how does a mosfet work",
+   "field effect transistor",
+   "channel",
+   "inversion",
+   "nmos",
+   "gate oxide"
+  ],
+  "a": "A voltage on the gate, isolated by a thin oxide, controls carrier density in the channel beneath it. For an NMOS, below threshold the surface is depleted and only subthreshold leakage flows. Once Vgs exceeds Vth the surface inverts and an n-channel connects source to drain. With small Vds it acts as a voltage-controlled resistor; once Vds exceeds Vgs minus Vth the channel pinches off and current saturates. It is a majority-carrier field-effect device, so there is essentially no gate current.",
+  "k": [
+   "Four terminals: gate, source, drain, body",
+   "Cut-off: Vgs < Vth, only subthreshold leakage",
+   "Linear: Id = uCox(W/L)[(Vgs-Vth)Vds - Vds^2/2]",
+   "Saturation: Id = 0.5 uCox(W/L)(Vgs-Vth)^2 (1 + lambda Vds)",
+   "NMOS uses electrons and is 2-3x faster than PMOS of the same size"
+  ],
+  "f": "Follow-up: body effect, DIBL, subthreshold swing."
+ },
+ {
+  "c": "SEMI",
+  "t": "What are the MOSFET operating regions and their current equations?",
+  "q": [
+   "regions of operation",
+   "triode",
+   "linear region",
+   "saturation region",
+   "cut off",
+   "id equation",
+   "square law",
+   "channel length modulation"
+  ],
+  "a": "Three regions. Cut-off, Vgs below Vth, only subthreshold leakage. Linear or triode, Vds below Vgs minus Vth, where the device behaves like a resistor. Saturation, Vds at or above Vgs minus Vth, where the channel pinches off and current follows the square law, modulated slightly by channel-length modulation.",
+  "k": [
+   "Linear: Id = uCox(W/L)[(Vgs-Vth)Vds - Vds^2/2]",
+   "Saturation: Id = 0.5 uCox(W/L)(Vgs-Vth)^2 (1 + lambda Vds)",
+   "Subthreshold: Id exponential in Vgs, the leakage that matters for DRAM",
+   "Overdrive voltage = Vgs - Vth sets the drive strength",
+   "Short channel: velocity saturation flattens the square law toward linear"
+  ],
+  "f": "Follow-up: why short-channel devices no longer follow the ideal square law."
+ },
+ {
+  "c": "SEMI",
+  "t": "What is threshold voltage and what changes it?",
+  "q": [
+   "threshold voltage",
+   "vth",
+   "vt",
+   "strong inversion",
+   "doping effect on vth",
+   "temperature coefficient of vth"
+  ],
+  "a": "Threshold voltage is the gate voltage at which strong inversion begins and a conducting channel forms. It rises with substrate doping and with oxide thickness, falls with temperature at roughly one to two millivolts per degree C, and rises with reverse body bias through the body effect.",
+  "k": [
+   "Vth = Vfb + 2*phi_f + sqrt(2*q*eps_si*Na*2*phi_f)/Cox",
+   "Higher doping or thicker oxide raises Vth",
+   "Vth falls ~1-2 mV per degree C, so devices are faster but leakier hot",
+   "Body effect: Vth = Vth0 + gamma(sqrt(2phi_f + Vsb) - sqrt(2phi_f))",
+   "DRAM word lines use a boosted Vpp so the access transistor passes a full Vdd, not Vdd - Vth"
+  ],
+  "f": "Follow-up: why DRAM needs a boosted word line, and what happens cold when Vth rises."
+ },
+ {
+  "c": "SEMI",
+  "t": "What is the body effect?",
+  "q": [
+   "body effect",
+   "substrate bias effect",
+   "back bias",
+   "vsb",
+   "gamma"
+  ],
+  "a": "Reverse-biasing the source to body junction widens the depletion region under the channel, so more gate voltage is needed to invert the surface. Threshold voltage rises as the square root of the source-to-body voltage, with gamma the body-effect coefficient. It matters in stacked transistors and in pass-transistor paths like a DRAM access device.",
+  "k": [
+   "Vth = Vth0 + gamma(sqrt(2phi_f + Vsb) - sqrt(2phi_f))",
+   "Gamma rises with substrate doping and oxide thickness",
+   "Hurts stacked NMOS in NAND gates and pass-gate logic",
+   "Back bias is also used deliberately to cut leakage in standby"
+  ],
+  "f": "Follow-up: using reverse body bias to trade speed for leakage."
+ },
+ {
+  "c": "SEMI",
+  "t": "What are the leakage mechanisms in a modern MOSFET?",
+  "q": [
+   "leakage",
+   "subthreshold leakage",
+   "gidl",
+   "gate tunnelling",
+   "junction leakage",
+   "punch through",
+   "off current",
+   "standby current"
+  ],
+  "a": "Five paths matter. Subthreshold conduction below Vth, gate oxide tunnelling, junction and gate-induced drain leakage, punch-through, and substrate current from impact ionisation. All except gate tunnelling rise strongly with temperature, which is exactly why DRAM retention is specified and tested hot.",
+  "k": [
+   "Subthreshold: set by subthreshold swing, min 60 mV/decade at 300 K",
+   "GIDL is dominant in DRAM access transistors at the storage node",
+   "Gate tunnelling grows as oxide thins, fixed by high-k metal gate",
+   "Leakage roughly doubles every 10 degrees C",
+   "Leakage is what sets the DRAM refresh interval"
+  ],
+  "f": "Follow-up: which of these dominates retention loss in a DRAM cell."
+ },
+ {
+  "c": "SEMI",
+  "t": "What is subthreshold swing and why does 60 mV/decade matter?",
+  "q": [
+   "subthreshold swing",
+   "60 mv per decade",
+   "ss",
+   "slope factor",
+   "boltzmann limit"
+  ],
+  "a": "Subthreshold swing is the gate voltage needed to change drain current by one decade below threshold. It equals kT over q times ln 10, times one plus the depletion to oxide capacitance ratio, so the floor at room temperature is about 60 millivolts per decade. That floor is why supply voltage cannot keep scaling without leakage exploding.",
+  "k": [
+   "S = (kT/q) ln10 (1 + Cd/Cox), >= 60 mV/dec at 300 K",
+   "Better gate control (FinFET, GAA) pushes S toward the limit",
+   "S gets worse hot, so off current rises with temperature",
+   "Sets how low Vth, and hence Vdd, can go"
+  ],
+  "f": "Follow-up: why FinFET and gate-all-around improve subthreshold behaviour."
+ },
+ {
+  "c": "SEMI",
+  "t": "What are short-channel effects?",
+  "q": [
+   "short channel effects",
+   "dibl",
+   "hot carrier",
+   "velocity saturation",
+   "punch through",
+   "channel length modulation",
+   "sce"
+  ],
+  "a": "As the channel shortens, the drain starts to control the channel the gate should own. Drain-induced barrier lowering pulls threshold down as Vds rises, velocity saturation flattens the square law, punch-through merges the depletion regions, and hot-carrier injection degrades the device over its life.",
+  "k": [
+   "DIBL: Vth falls with increasing Vds, raises off-state leakage",
+   "Velocity saturation: Id becomes roughly linear in overdrive",
+   "Hot carrier injection: trapped charge shifts Vth over time",
+   "Punch-through: source and drain depletion regions touch",
+   "Fixes: halo implants, thinner equivalent oxide, FinFET/GAA geometry"
+  ],
+  "f": "Follow-up: how these affect test limits and guard bands over product life."
+ },
+ {
+  "c": "SEMI",
+  "t": "Explain CMOS logic and its power consumption.",
+  "q": [
+   "cmos",
+   "complementary mosfet",
+   "static power",
+   "dynamic power",
+   "cv2f",
+   "noise margin",
+   "pull up network",
+   "inverter"
+  ],
+  "a": "CMOS puts a PMOS pull-up network and a complementary NMOS pull-down network on the same output. Only one conducts in steady state, so static power is just leakage. Dynamic power is alpha C V squared f, plus short-circuit current during the transition. The PMOS network is the logical dual of the NMOS network.",
+  "k": [
+   "Static power = leakage only; dynamic P = alpha*C*V^2*f",
+   "Voltage scaling is the strongest power lever because of the V squared",
+   "PMOS sized 2-3x NMOS width to balance rise and fall",
+   "Noise margins: NMH = Voh - Vih, NML = Vil - Vol",
+   "Every static CMOS gate is naturally inverting: AND is NAND plus an inverter"
+  ],
+  "f": "Follow-up: why NAND is the preferred standard cell, and what sets gate delay."
+ },
+ {
+  "c": "SEMI",
+  "t": "What is latch-up in CMOS?",
+  "q": [
+   "latch up",
+   "parasitic thyristor",
+   "scr",
+   "guard ring",
+   "well tap"
+  ],
+  "a": "Latch-up is a parasitic PNPN thyristor formed by the well and substrate in a CMOS structure. If it triggers, usually from overshoot, undershoot or a transient at high supply, it creates a low-resistance path from Vdd to ground that persists until power is removed and can destroy the chip. Guard rings, well and substrate taps, and epitaxial substrates suppress it.",
+  "k": [
+   "Parasitic PNP and NPN latch each other on",
+   "Triggered by I/O overshoot, high Vdd, radiation, hot plug",
+   "Prevented by guard rings, frequent taps, epi wafers, layout rules",
+   "High-Vdd test corners are partly there to screen latch-up susceptibility"
+  ],
+  "f": "Follow-up: why high-voltage test corners exist."
+ },
+ {
+  "c": "DRAM",
+  "t": "Explain the structure and operation of a DRAM cell.",
+  "q": [
+   "dram cell",
+   "1t1c",
+   "one transistor one capacitor",
+   "cell structure",
+   "storage capacitor",
+   "word line",
+   "bit line",
+   "dennard"
+  ],
+  "a": "One access transistor and one storage capacitor, the 1T1C cell from Dennard's 1968 patent. The word line drives the transistor gate, the bit line is the data path, and the capacitor's far plate sits at a reference. To write, raise the word line and drive the bit line to the wanted level. To read, precharge the bit line to Vdd over 2, raise the word line, and let the cell share charge with the bit line; the sense amplifier latches that small differential and restores the cell.",
+  "k": [
+   "Cell capacitance Cs is roughly 10-25 fF; bit line Cbl is 100-300 fF",
+   "Capacitor built as a deep trench or a stacked crown or pillar with high-k dielectric",
+   "Word line driven to boosted Vpp so a full Vdd passes",
+   "Delta V = (Vdd/2) * Cs/(Cs + Cbl), tens of millivolts",
+   "Smallest memory cell in production, which is why DRAM is cheapest per bit"
+  ],
+  "f": "Follow-up: trench versus stacked capacitor, folded versus open bit line."
+ },
+ {
+  "c": "DRAM",
+  "t": "Walk through a DRAM read operation. Why is it destructive?",
+  "q": [
+   "dram read",
+   "destructive read",
+   "charge sharing",
+   "restore",
+   "activate",
+   "precharge",
+   "read operation",
+   "why destructive"
+  ],
+  "a": "Four steps. Precharge equalises all bit lines to Vdd over 2. Activate raises one word line to Vpp, and the cell shares its charge with the much larger bit-line capacitance, producing a differential of only tens of millivolts. The sense amplifier latches that to full rail, and in doing so writes the value back into the cell. Precharge then closes the row. It is destructive because charge sharing drains the cell onto the bit line, so the restore is not optional, it is the same operation as the sense.",
+  "k": [
+   "Delta V = (Vdd/2) * Cs/(Cs+Cbl); 20 fF and 200 fF at 1.2 V gives ~55 mV",
+   "Sense amplifier both amplifies and restores",
+   "tRAS must be long enough for sense plus full restore",
+   "Row stays in the sense amps as the row buffer until precharge",
+   "Every ACTIVATE therefore refreshes that entire row"
+  ],
+  "f": "Follow-up: why tRAS cannot be shortened, and what a row buffer hit saves."
+ },
+ {
+  "c": "DRAM",
+  "t": "How does a DRAM write work?",
+  "q": [
+   "dram write",
+   "write operation",
+   "write driver",
+   "twr",
+   "write recovery"
+  ],
+  "a": "The row is activated exactly as for a read, then the write drivers force the selected bit lines hard to Vdd or ground, overpowering the sense amplifier latch. The still-open word line lets the new level into the cell. Write recovery time, tWR, must elapse before precharge so the cell is fully restored.",
+  "k": [
+   "Write drivers are stronger than the sense amp latch and override it",
+   "Only the selected columns are overwritten; the rest are restored as read",
+   "tWR violation leaves a partially written cell - a classic marginal fail",
+   "Write leveling and DQ training align data to clock at the interface"
+  ],
+  "f": "Follow-up: what a tWR violation looks like at test."
+ },
+ {
+  "c": "DRAM",
+  "t": "What are the purposes of a sense amplifier?",
+  "q": [
+   "sense amplifier",
+   "sense amp",
+   "row buffer",
+   "cross coupled latch",
+   "amplify",
+   "restore",
+   "offset"
+  ],
+  "a": "Four purposes. It amplifies the tens-of-millivolts bit-line differential to full logic levels. It restores the cell, since the read is destructive. It acts as the row buffer, so column accesses to an open row need no further array access. And it is the write path into the array. It is a cross-coupled inverter latch with precharge and equalise devices, and its offset mismatch is the limiting factor on how small the cell capacitor and how long the bit line can be.",
+  "k": [
+   "Amplify: ~30-100 mV differential to full rail",
+   "Restore: write the destroyed data back into the cell",
+   "Row buffer: a row hit is served without touching the array",
+   "Write path: write drivers act through the same latch",
+   "Offset mismatch and array noise are the sensing limits"
+  ],
+  "f": "Follow-up: folded versus open bit line, offset cancellation, Vdd/2 precharge."
+ },
+ {
+  "c": "DRAM",
+  "t": "Why is the bit line precharged to Vdd/2?",
+  "q": [
+   "vdd/2 precharge",
+   "half vdd",
+   "precharge level",
+   "equalise",
+   "why half supply"
+  ],
+  "a": "Precharging to half the supply puts the bit line exactly between a stored one and a stored zero, so the charge-sharing swing is symmetric and equally detectable in both directions. It also halves the charging energy compared with precharging to Vdd, and it lets the twin bit line act as a reference in a folded array.",
+  "k": [
+   "Symmetric margin for both data polarities",
+   "Half the precharge power of a full-rail scheme",
+   "Twin bit line serves as the reference in folded arrays",
+   "Equalise transistors tie the pair together to kill offset before activate"
+  ],
+  "f": "Follow-up: how the reference is generated in an open bit-line array."
+ },
+ {
+  "c": "DRAM",
+  "t": "Folded versus open bit-line architecture",
+  "q": [
+   "folded bit line",
+   "open bit line",
+   "array architecture",
+   "noise immunity",
+   "8f2",
+   "6f2",
+   "cell area"
+  ],
+  "a": "In a folded architecture both bit lines of a sense amplifier pair run side by side in the same array, so common-mode noise cancels, at the cost of a larger cell, historically 8F squared. In an open architecture the pair comes from arrays on opposite sides of the sense amp, which allows a denser 6F squared cell but gives up that common-mode rejection, so it needs careful noise management.",
+  "k": [
+   "Folded: better noise immunity, larger cell (~8F^2)",
+   "Open: denser (~6F^2), noisier, needs twisted lines and shielding",
+   "Modern DRAM uses open or quasi-open 6F^2 with heavy noise engineering",
+   "Array noise directly eats sensing margin, which is only tens of mV"
+  ],
+  "f": "Follow-up: how bit-line twisting reduces coupling."
+ },
+ {
+  "c": "DRAM",
+  "t": "Why does DRAM require refresh?",
+  "q": [
+   "refresh",
+   "why refresh",
+   "trefi",
+   "refresh interval",
+   "auto refresh",
+   "self refresh",
+   "distributed refresh",
+   "burst refresh",
+   "64ms"
+  ],
+  "a": "Because the bit is charge on a capacitor of only tens of femtofarads, and that charge leaks away through the access transistor's subthreshold and gate-induced drain leakage, through the storage-node junction, and through the dielectric. Within tens of milliseconds the level degrades until the sense amplifier can no longer resolve it, so the array must be read and rewritten on a schedule. SRAM needs no refresh because its latch is continuously driven from the supply.",
+  "k": [
+   "tREFI = 7.8 us average, all rows within a 64 ms window at or below 85 C",
+   "Above 85 C the interval halves to 3.9 us, 32 ms window",
+   "Auto-refresh: controller issues the command, internal counter picks the row",
+   "Self-refresh: the DRAM's own oscillator runs it in low-power standby",
+   "Distributed refresh spreads commands; burst refresh does all rows and stalls"
+  ],
+  "f": "Follow-up: the bandwidth and power cost of refresh, and why it worsens with density."
+ },
+ {
+  "c": "DRAM",
+  "t": "What happens to DRAM retention at higher temperature?",
+  "q": [
+   "retention temperature",
+   "hot retention",
+   "high temperature",
+   "arrhenius",
+   "retention time halves",
+   "85c",
+   "temperature effect"
+  ],
+  "a": "It gets worse, roughly exponentially. Leakage currents are thermally activated and roughly double every 10 degrees C, so retention time roughly halves. That is why JEDEC halves the refresh interval above 85 degrees C, and why retention screening is done on a hot chuck. The tail of the retention distribution is what fails first.",
+  "k": [
+   "Leakage doubles per ~10 C, retention halves",
+   "JEDEC: tREFI 7.8 us normal, 3.9 us above 85 C",
+   "Arrhenius activation energy around 0.5-0.6 eV for junction leakage paths",
+   "Temperature-compensated self-refresh adjusts the rate from an on-die sensor",
+   "Weak-cell tail, not the median cell, sets the product limit"
+  ],
+  "f": "Follow-up: variable retention time cells and why one hot measurement is not enough."
+ },
+ {
+  "c": "DRAM",
+  "t": "What is variable retention time (VRT)?",
+  "q": [
+   "vrt",
+   "variable retention time",
+   "retention tail",
+   "weak cell",
+   "random telegraph noise",
+   "flaky cell"
+  ],
+  "a": "Some cells switch between two or more retention states over minutes or hours, usually from a trap near the storage node capturing and emitting a carrier. A cell can pass a retention screen in one pass and fail the next with nothing changed. That is why retention screening uses long, repeated, hot pauses rather than a single measurement, and why ECC and spare rows still matter after screening.",
+  "k": [
+   "Trap-assisted, related to random telegraph noise",
+   "Defeats single-pass screening, hence repeated pause tests",
+   "Main reason outgoing DPPM cannot be driven to zero by test alone",
+   "Mitigations: guard-banded refresh, on-die ECC, repair"
+  ],
+  "f": "Follow-up: how test time is traded against VRT escape rate."
+ },
+ {
+  "c": "DRAM",
+  "t": "What is row hammer?",
+  "q": [
+   "row hammer",
+   "rowhammer",
+   "disturb",
+   "aggressor row",
+   "victim row",
+   "trr",
+   "rfm",
+   "neighbour row"
+  ],
+  "a": "Repeatedly activating one row couples into its physical neighbours through word-line coupling and accelerated charge loss, flipping bits in rows that were never addressed. It is a reliability and a security problem, since it can be driven deliberately. Mitigations are target row refresh, refresh management commands, ECC, and probabilistic or counter-based neighbour refresh.",
+  "k": [
+   "Aggressor row activations disturb adjacent victim rows",
+   "Threshold activation counts have fallen with each node shrink",
+   "Mitigations: TRR, RFM, on-die ECC, increased refresh rate",
+   "Tested with dedicated hammer patterns at wafer and final test"
+  ],
+  "f": "Follow-up: how a hammer pattern is constructed and why it is slow to run."
+ },
+ {
+  "c": "DRAM",
+  "t": "What are tRCD, tRP and tRAS?",
+  "q": [
+   "trcd",
+   "trp",
+   "tras",
+   "trc",
+   "timing parameters",
+   "ras to cas",
+   "row precharge",
+   "row active time",
+   "dram timings"
+  ],
+  "a": "tRCD is RAS-to-CAS delay, from activate to a valid column command on that row, covering row decode, charge sharing and sensing. tRP is row precharge time, from precharge to the next activate, covering bit-line equalisation back to Vdd over 2. tRAS is minimum row active time, from activate to precharge, long enough that sensing and full restore complete. They compose: tRC equals tRAS plus tRP. In DDR4 those sit near 13 to 15, 13 to 15, and 32 to 35 nanoseconds.",
+  "k": [
+   "tRCD: ACT -> column command, 13-15 ns in DDR4",
+   "tRP: PRE -> next ACT, 13-15 ns",
+   "tRAS: ACT -> PRE, 32-35 ns, must cover sense AND restore",
+   "tRC = tRAS + tRP, the full row cycle, 45-50 ns",
+   "Precharging before tRAS corrupts the row - the restore is incomplete"
+  ],
+  "f": "Follow-up: CL, tWR, tFAW, and why a row hit is so much cheaper than a row miss."
+ },
+ {
+  "c": "DRAM",
+  "t": "What do CL, tWR, tFAW, tRRD, tREFI and tRFC mean?",
+  "q": [
+   "cas latency",
+   "cl",
+   "twr",
+   "tfaw",
+   "trrd",
+   "trfc",
+   "trefi",
+   "more dram timings",
+   "latency parameters"
+  ],
+  "a": "CL is CAS latency, the clocks from a read command to the first data. tWR is write recovery, from last write data to precharge. tFAW is the four-activate window, a power-limiting rule capping how many rows can be activated in a span. tRRD is the minimum delay between activates on different banks. tREFI is the average refresh interval and tRFC is how long a refresh command blocks the rank.",
+  "k": [
+   "CL: 15-22 clocks in DDR4; total read latency = tRCD + CL on a row miss",
+   "tWR: typically 15 ns, violated by precharging too early after a write",
+   "tFAW and tRRD exist to limit instantaneous current, not to limit logic",
+   "tRFC: 260-350 ns and rising with die density",
+   "tREFI: 7.8 us, halved above 85 C"
+  ],
+  "f": "Follow-up: how a memory controller schedules around tFAW."
+ },
+ {
+  "c": "DRAM",
+  "t": "What is the difference between SRAM and DRAM?",
+  "q": [
+   "sram vs dram",
+   "difference sram dram",
+   "6t cell",
+   "static vs dynamic",
+   "cache memory",
+   "compare sram dram"
+  ],
+  "a": "SRAM holds a bit in a six-transistor cross-coupled latch: static, no refresh, non-destructive read, sub-nanosecond access, but six transistors of area and a high cost per bit, so it is used for caches. DRAM holds a bit as charge on a capacitor accessed by one transistor: minimal area, cheapest per bit, but the charge leaks so it needs refresh, the read is destructive and needs restore, and access takes tens of nanoseconds.",
+  "k": [
+   "SRAM 6T latch vs DRAM 1T1C charge storage",
+   "SRAM: no refresh, non-destructive read, ~1 ns, large cell",
+   "DRAM: refresh required, destructive read, ~tens of ns, tiny cell",
+   "SRAM is logic-process compatible; DRAM needs a capacitor process",
+   "Both are volatile - that is not the difference"
+  ],
+  "f": "Follow-up: why main memory is not SRAM - area and cost per bit."
+ },
+ {
+  "c": "DRAM",
+  "t": "Why is the DRAM word line boosted above Vdd (Vpp)?",
+  "q": [
+   "vpp",
+   "boosted word line",
+   "word line voltage",
+   "vth drop",
+   "pass transistor",
+   "charge pump"
+  ],
+  "a": "An NMOS pass transistor can only pass up to its gate voltage minus its threshold, so driving the word line to Vdd would store only Vdd minus Vth in the cell. Boosting the word line to Vpp, Vdd plus Vth plus margin, lets a full Vdd into the capacitor, which maximises the sensing differential and the retention margin. Vpp comes from an on-die charge pump.",
+  "k": [
+   "NMOS passes a degraded high: Vdd - Vth without boost",
+   "Vpp = Vdd + Vth + margin, generated by a charge pump",
+   "Full stored level means a bigger delta V at the sense amp",
+   "Word-line underdrive, often negative, cuts off-state leakage of the access device"
+  ],
+  "f": "Follow-up: negative word-line low level and GIDL."
+ },
+ {
+  "c": "DRAM",
+  "t": "Describe the DRAM hierarchy: channel, DIMM, rank, bank, row, column.",
+  "q": [
+   "dram hierarchy",
+   "rank",
+   "bank",
+   "dimm",
+   "channel",
+   "bank group",
+   "subarray",
+   "organisation",
+   "address mapping"
+  ],
+  "a": "From the top: a memory channel drives one or more DIMMs. A DIMM carries one or more ranks, a rank being the set of chips that respond together to one command and supply the full data width. Each chip has bank groups and banks, each bank is an array of sub-arrays with rows and columns, and the sense amplifiers form the row buffer. Banks let the controller overlap one bank's activate with another's data burst.",
+  "k": [
+   "Channel -> DIMM -> rank -> chip -> bank group -> bank -> sub-array -> row/column",
+   "A rank shares a chip-select; banks within a chip work independently",
+   "Address mapping decides how physical addresses scatter across banks",
+   "Good mapping maximises bank parallelism and row hits",
+   "Sub-array is typically 512-1024 cells per bit line"
+  ],
+  "f": "Follow-up: how address mapping affects row-buffer hit rate."
+ },
+ {
+  "c": "DRAM",
+  "t": "How does a memory controller schedule requests? Open vs closed row policy",
+  "q": [
+   "memory controller",
+   "row policy",
+   "open row",
+   "closed row",
+   "fr-fcfs",
+   "scheduling",
+   "row buffer hit",
+   "bank interleaving"
+  ],
+  "a": "The controller queues requests and reorders them. With an open-row policy the row is left active after an access, which is fast for the next access to the same row and slow for a miss, since it must precharge first. Closed-row precharges immediately, which suits scattered access. FR-FCFS scheduling prioritises row-buffer hits first, then oldest first, which raises throughput at some cost in fairness.",
+  "k": [
+   "Row hit: only CL; row miss: tRP + tRCD + CL",
+   "Open row suits streaming and locality; closed row suits random access",
+   "FR-FCFS: first ready, first come first served",
+   "Bank interleaving overlaps activate on one bank with data on another",
+   "Refresh commands steal bandwidth and must be scheduled around"
+  ],
+  "f": "Follow-up: how refresh scheduling interacts with the queue."
+ },
+ {
+  "c": "DRAM",
+  "t": "How do DDR generations differ, and what is prefetch?",
+  "q": [
+   "ddr",
+   "ddr2",
+   "ddr3",
+   "ddr4",
+   "ddr5",
+   "sdram",
+   "prefetch",
+   "double data rate",
+   "transfer rate",
+   "generations"
+  ],
+  "a": "SDRAM was synchronous and single data rate. DDR transfers on both clock edges, so the transfer rate is twice the clock. Each generation widened the internal prefetch so the core could stay slow while the interface sped up: two n in DDR, four n in DDR2, eight n in DDR3 and DDR4, sixteen n in DDR5, which also splits a DIMM into two independent sub-channels and moves power management on-module.",
+  "k": [
+   "Prefetch: 2n -> 4n -> 8n -> 16n across generations",
+   "DDR4-3200 = 1600 MHz clock, 3200 MT/s",
+   "Bandwidth = MT/s x bus width in bytes; 3200 x 8 B = 25.6 GB/s per channel",
+   "Supply fell 2.5 V, 1.8 V, 1.5 V, 1.2 V, 1.1 V across generations",
+   "Core array latency has barely improved - only bandwidth has"
+  ],
+  "f": "Follow-up: why latency has stayed flat while bandwidth has grown."
+ },
+ {
+  "c": "DRAM",
+  "t": "LPDDR, GDDR and HBM: what are they for?",
+  "q": [
+   "lpddr",
+   "gddr",
+   "hbm",
+   "graphics memory",
+   "mobile memory",
+   "high bandwidth memory",
+   "memory types"
+  ],
+  "a": "LPDDR trims I/O power, uses lower voltages and adds deep power-down and partial-array self-refresh for mobile. GDDR runs a narrow bus very fast with aggressive I/O for graphics. HBM stacks DRAM dies with through-silicon vias on a wide, slow interface beside the processor, giving enormous bandwidth at low energy per bit. All three are still 1T1C arrays underneath.",
+  "k": [
+   "LPDDR: low voltage, PASR, deep power down, mobile",
+   "GDDR: very high per-pin rate, graphics cards",
+   "HBM: 1024-bit-class wide stacks on TSVs, used for AI accelerators",
+   "Same cell physics, different interfaces and power envelopes"
+  ],
+  "f": "Follow-up: why HBM wins on energy per bit despite a slower clock."
+ },
+ {
+  "c": "DRAM",
+  "t": "How does ECC work in memory?",
+  "q": [
+   "ecc",
+   "error correcting code",
+   "sec ded",
+   "hamming",
+   "on die ecc",
+   "soft error",
+   "chipkill",
+   "single bit error"
+  ],
+  "a": "Classic DIMM ECC adds eight check bits per sixty-four data bits, giving single-error correction and double-error detection with a Hamming-style code. On-die ECC inside modern DRAM corrects single-bit errors within the chip, mostly to cover retention and VRT escapes. Chipkill-class schemes spread the codeword across devices so a whole failing chip can be corrected.",
+  "k": [
+   "SEC-DED: 8 check bits per 64 data bits, a 12.5% overhead",
+   "On-die ECC hides weak-cell and VRT failures from the host",
+   "Soft errors come from alpha particles and cosmic neutrons",
+   "Scrubbing walks memory to fix single errors before they accumulate",
+   "ECC masks failures, so it complicates yield and failure analysis"
+  ],
+  "f": "Follow-up: why on-die ECC makes DRAM failure analysis harder."
+ },
+ {
+  "c": "DRAM",
+  "t": "Trench versus stacked DRAM capacitor",
+  "q": [
+   "trench capacitor",
+   "stacked capacitor",
+   "crown",
+   "pillar",
+   "high k dielectric",
+   "cell capacitor",
+   "capacitor structure"
+  ],
+  "a": "A trench capacitor is etched down into the silicon below the transistor; a stacked capacitor is built up above it, as a crown or pillar. Stacked has won in commodity DRAM because the capacitor can grow vertically without harming the transistor beneath, and because high aspect ratios plus high-k dielectrics keep Cs near twenty femtofarads even as area shrinks.",
+  "k": [
+   "Need roughly 20 fF regardless of node, so the structure goes vertical",
+   "Aspect ratios beyond 100:1 in current nodes",
+   "High-k dielectrics such as ZrO2-Al2O3-ZrO2 raise capacitance per area",
+   "Capacitor leakage and shorts are a major yield mechanism",
+   "Trench persists mostly in embedded DRAM"
+  ],
+  "f": "Follow-up: how capacitor defects show up in a failure bin."
+ },
+ {
+  "c": "DRAM",
+  "t": "Who invented DRAM and why does the patent matter?",
+  "q": [
+   "dennard",
+   "us3387286",
+   "1968 patent",
+   "history of dram",
+   "invented dram",
+   "ibm"
+  ],
+  "a": "Robert Dennard at IBM, patent US3387286, filed 1967 and granted in 1968. The insight was that one transistor and one capacitor are enough to store a bit, replacing the six-transistor latch, which collapsed the area per bit and made main memory affordable. The same man gave us Dennard scaling, the rule that governed voltage and dimension scaling for decades.",
+  "k": [
+   "Robert Dennard, IBM, US patent 3,387,286",
+   "1T1C replaced 6T and bipolar cells, collapsing cost per bit",
+   "Dennard scaling: shrink dimensions and voltage together, keep field constant",
+   "Dennard scaling broke down around 2005 when voltage stopped scaling"
+  ],
+  "f": "Follow-up: what ended Dennard scaling and what replaced it."
+ },
+ {
+  "c": "DIGITAL",
+  "t": "Logic gates and universal gates",
+  "q": [
+   "logic gates",
+   "nand",
+   "nor",
+   "xor",
+   "universal gate",
+   "boolean",
+   "de morgan",
+   "truth table"
+  ],
+  "a": "The basic set is AND, OR, NOT, NAND, NOR, XOR and XNOR. NAND and NOR are each functionally complete, so any function can be built from either alone, which is why standard-cell libraries are NAND-heavy. In static CMOS every gate is naturally inverting, so an AND is a NAND plus an inverter and is therefore slower and bigger.",
+  "k": [
+   "NAND and NOR are universal gates",
+   "De Morgan: NOT(A.B) = NOT A + NOT B; NOT(A+B) = NOT A . NOT B",
+   "XOR = A.NOT B + NOT A.B, the parity and comparison building block",
+   "Simplify with Karnaugh maps or Quine-McCluskey",
+   "In CMOS, inverting gates are the cheap ones"
+  ],
+  "f": "Follow-up: build XOR from NAND gates only - four of them."
+ },
+ {
+  "c": "DIGITAL",
+  "t": "What is the difference between a latch and a flip-flop?",
+  "q": [
+   "latch vs flip flop",
+   "level sensitive",
+   "edge triggered",
+   "master slave",
+   "d latch",
+   "transparent"
+  ],
+  "a": "A latch is level-sensitive and transparent while its enable is asserted, so data flows straight through. A flip-flop is edge-triggered and samples only at a clock edge, usually built as two latches in a master-slave pair on opposite clock phases. Flip-flops make timing analysis tractable; latches are smaller and faster but need time-borrowing analysis.",
+  "k": [
+   "Latch: transparent while enabled, level sensitive",
+   "Flip-flop: samples on an edge, built master-slave",
+   "Flip-flops give one clean setup/hold check per cycle",
+   "Latch-based design allows time borrowing but complicates STA",
+   "Types: D, T, JK, SR - D is the workhorse"
+  ],
+  "f": "Follow-up: when latch-based design is still worth it."
+ },
+ {
+  "c": "DIGITAL",
+  "t": "What are setup time and hold time?",
+  "q": [
+   "setup time",
+   "hold time",
+   "setup and hold",
+   "timing violation",
+   "slack",
+   "setup check",
+   "hold check",
+   "tsu",
+   "th"
+  ],
+  "a": "Setup time is how long data must be stable before the clock edge; hold time is how long it must stay stable after it. The setup check is a maximum-delay check: the clock period must cover clock-to-Q, the longest logic path and the setup time. The hold check is a minimum-delay check: the fastest path must still arrive after the hold window. Slowing the clock fixes setup but never fixes hold, which is what makes hold violations dangerous.",
+  "k": [
+   "Setup: tclk >= tcq + tlogic(max) + tsu - tskew",
+   "Hold: tcq + tlogic(min) >= th + tskew",
+   "Slack = required time - arrival time; negative slack is a violation",
+   "Fix setup: shorten logic, pipeline, resize, slow the clock",
+   "Fix hold: add buffers or delay cells on the fast path"
+  ],
+  "f": "Follow-up: why hold violations survive a clock-speed reduction, and how shmoo plots expose both."
+ },
+ {
+  "c": "DIGITAL",
+  "t": "What is metastability and how do you handle it?",
+  "q": [
+   "metastability",
+   "synchronizer",
+   "clock domain crossing",
+   "cdc",
+   "mtbf",
+   "two flop",
+   "asynchronous input"
+  ],
+  "a": "If data changes inside the setup-hold window, the flip-flop can sit between logic levels for an unbounded time before resolving. You cannot prevent it when crossing clock domains, only make it unlikely: a two-flop synchroniser gives the first stage a full cycle to settle, and the figure of merit is mean time between failures, which grows exponentially with the settling time allowed.",
+  "k": [
+   "Caused by sampling an asynchronous or cross-domain signal",
+   "Two-flop synchroniser for single-bit control signals",
+   "Multi-bit data: handshake, gray-coded pointers, or an async FIFO",
+   "MTBF grows exponentially with the slack given to settle",
+   "Never fan out a metastable node to more than one load"
+  ],
+  "f": "Follow-up: why a gray code is used for FIFO pointers."
+ },
+ {
+  "c": "DIGITAL",
+  "t": "Clock skew and clock jitter",
+  "q": [
+   "clock skew",
+   "jitter",
+   "clock tree",
+   "useful skew",
+   "cts",
+   "clock distribution"
+  ],
+  "a": "Skew is the difference in clock arrival time between two sequential elements; jitter is cycle-to-cycle variation at one point. Positive skew toward the capture flop helps the setup check and hurts the hold check, which is why useful skew is a real optimisation and why hold fixing follows clock tree synthesis. Jitter eats margin on both checks.",
+  "k": [
+   "Skew is spatial, jitter is temporal",
+   "Skew helps setup and hurts hold in the same direction",
+   "Useful skew deliberately shifts clocks to balance paths",
+   "Hold fixes come after clock tree synthesis because skew is then known",
+   "Both are budgeted as guard band in the test timing limits"
+  ],
+  "f": "Follow-up: how clock uncertainty is budgeted in static timing analysis."
+ },
+ {
+  "c": "DIGITAL",
+  "t": "Moore versus Mealy state machines",
+  "q": [
+   "moore",
+   "mealy",
+   "fsm",
+   "state machine",
+   "state diagram",
+   "state encoding",
+   "one hot",
+   "finite state machine"
+  ],
+  "a": "A Moore machine's outputs depend only on the current state, so they are registered and glitch-free but appear one cycle later. A Mealy machine's outputs depend on the state and the inputs, so it reacts a cycle sooner but can glitch and can create combinational paths between modules. Design flow is state diagram, state table, encoding, next-state logic, output logic, and always a defined reset state.",
+  "k": [
+   "Moore: outputs from state only, glitch-free, one cycle later",
+   "Mealy: outputs from state and inputs, faster, can glitch",
+   "Encodings: binary (fewest flops), one-hot (fastest decode), gray (least switching)",
+   "Always specify the reset state and a default branch",
+   "A DRAM command decoder and a tester pattern sequencer are both FSMs"
+  ],
+  "f": "Follow-up: how you would code a safe FSM in Verilog."
+ },
+ {
+  "c": "DIGITAL",
+  "t": "Decoders, multiplexers and the DRAM row decoder",
+  "q": [
+   "decoder",
+   "multiplexer",
+   "mux",
+   "row decoder",
+   "column decoder",
+   "address decode",
+   "demux"
+  ],
+  "a": "A decoder turns n address bits into one of two-to-the-n selected lines; a multiplexer selects one of several inputs onto a shared output. In DRAM the row decoder drives exactly one word line out of thousands from the row address, and the column decoder steers sense amp outputs onto the data lines. Address decoder faults - no cell selected, the wrong cell, or several cells - are a standard memory fault model precisely because this logic is so dense.",
+  "k": [
+   "n-to-2^n decoder; one hot output",
+   "Row decoder drives the word line, column decoder selects from the row buffer",
+   "Hierarchical and predecoding used to keep the decoder small and fast",
+   "AF fault models: no access, wrong cell, multiple cells, multiple addresses to one cell",
+   "March tests are designed to catch address decoder faults, not just cell faults"
+  ],
+  "f": "Follow-up: which March test catches address decoder faults, and how."
+ },
+ {
+  "c": "DIGITAL",
+  "t": "Counters, shift registers and dividers",
+  "q": [
+   "counter",
+   "shift register",
+   "ripple counter",
+   "synchronous counter",
+   "divider",
+   "lfsr"
+  ],
+  "a": "A synchronous counter clocks every flop from the same clock and decodes the next state, which keeps the outputs aligned; a ripple counter chains them, which is small but has accumulating skew and glitches. Shift registers move data one position per clock and are the basis of serialisers, scan chains and LFSRs, which generate the pseudo-random patterns used in built-in self test.",
+  "k": [
+   "Synchronous counters are preferred - no ripple delay",
+   "Shift register plus XOR feedback gives an LFSR",
+   "LFSRs generate pseudo-random test patterns in BIST",
+   "Scan chains reuse the same shift structure for testability",
+   "Gray counters minimise simultaneous transitions"
+  ],
+  "f": "Follow-up: how memory BIST uses an LFSR and a signature register."
+ },
+ {
+  "c": "TEST",
+  "t": "Walk me through the DRAM test flow from wafer to shipment.",
+  "q": [
+   "test flow",
+   "wafer to ship",
+   "probe to final",
+   "manufacturing flow",
+   "test sequence",
+   "overall flow"
+  ],
+  "a": "Fabrication, then wafer probe or sort, which runs parametric and functional tests on each die and produces a wafer map and a repair solution. Redundant rows and columns are then blown in by laser or e-fuse. Assembly and packaging follow, then burn-in, then final test hot and cold, then speed binning, module test and outgoing quality sampling including ongoing reliability testing.",
+  "k": [
+   "Fab -> wafer probe -> repair -> assembly -> burn-in -> final test -> binning -> module -> QA/ORT",
+   "Probe decides repair; final test decides the grade the part is sold at",
+   "Each insertion costs money, so tests move as early as they can be trusted",
+   "Known-good-die testing matters for stacked and HBM parts",
+   "Data from every insertion feeds back to yield engineering"
+  ],
+  "f": "Follow-up: why some tests are duplicated at probe and final test."
+ },
+ {
+  "c": "TEST",
+  "t": "What happens at wafer probe?",
+  "q": [
+   "wafer probe",
+   "wafer sort",
+   "probe card",
+   "e test",
+   "parametric test",
+   "touchdown",
+   "hot chuck",
+   "prober"
+  ],
+  "a": "A probe card lands needles on the die pads while the chuck holds the wafer at temperature, typically hot for retention and cold for timing margin. It runs continuity and opens-shorts checks, parametric tests like leakage, threshold and supply current, then functional pattern tests. The outputs are a pass-fail bin per die, a wafer map, and the redundancy repair solution.",
+  "k": [
+   "Probe card types: cantilever, vertical, MEMS",
+   "Always check continuity first - a bad contact mimics a dead die",
+   "Hot chuck for retention; cold for timing and boosted-level margin",
+   "Outputs: bin map, parametric datalog, repair solution",
+   "Probe mark quality and touchdown count are monitored as PM triggers"
+  ],
+  "f": "Follow-up: how to tell a probe problem from a real die failure."
+ },
+ {
+  "c": "TEST",
+  "t": "How does DRAM redundancy and repair work?",
+  "q": [
+   "redundancy",
+   "repair",
+   "spare rows",
+   "spare columns",
+   "laser fuse",
+   "efuse",
+   "redundancy analysis",
+   "repairable"
+  ],
+  "a": "Every DRAM array ships with spare rows and columns. At probe, the tester records the failing addresses, and redundancy analysis computes a repair solution: which spares to substitute to cover all fails with the fewest resources. Fuses are then blown, by laser at wafer level or electrically later, so the decoder redirects the failing address to a spare. A die whose fails exceed the spares is scrapped.",
+  "k": [
+   "Repair makes DRAM yield economically possible at these die sizes",
+   "Redundancy analysis is a covering problem: must-repair rows and columns first",
+   "Laser fuse at probe, e-fuse post-package for late repairs",
+   "Spare utilisation is tracked as a leading yield indicator",
+   "Yield is always quoted post-repair - say so in the interview"
+  ],
+  "f": "Follow-up: why a single failing row plus a failing column can exhaust spares."
+ },
+ {
+  "c": "TEST",
+  "t": "What happens at final test and burn-in?",
+  "q": [
+   "final test",
+   "ft",
+   "burn in",
+   "packaged test",
+   "speed bin",
+   "ac timing",
+   "dc parametric",
+   "idd test"
+  ],
+  "a": "Final test runs on the packaged part with real I/O timing: functional patterns, AC timing margins on tRCD, tRP and CL, DC parametrics, IDD current bins, hot retention pauses, and speed binning at successive frequencies. Burn-in before it runs the part hot and over-voltage to accelerate infant mortality, converting latent defects into hard fails rather than field returns.",
+  "k": [
+   "Final test proves the packaged part against the datasheet",
+   "Burn-in targets the infant-mortality part of the bathtub curve",
+   "Speed binning sells the part at the highest grade it passes",
+   "IDD bins (IDD0, IDD2N, IDD5, IDD6) are explicit datasheet numbers",
+   "Test time is the main cost lever at this insertion"
+  ],
+  "f": "Follow-up: the bathtub curve and where burn-in sits on it."
+ },
+ {
+  "c": "TEST",
+  "t": "What memory test patterns do you know?",
+  "q": [
+   "test patterns",
+   "march test",
+   "march c",
+   "checkerboard",
+   "walking one",
+   "galpat",
+   "butterfly",
+   "moving inversion",
+   "memory patterns",
+   "pattern"
+  ],
+  "a": "The workhorses are March tests, written as sequences of up and down address passes with reads and writes. March C minus is the standard: write zero, then ascending read-zero write-one, ascending read-one write-zero, descending read-zero write-one, descending read-one write-zero, then read zero. Around it sit checkerboard for neighbour coupling, walking and galloping patterns for sense-amp and bit-line coupling, pause tests for retention, and hammer patterns for row disturb.",
+  "k": [
+   "March C-: {(w0); up(r0,w1); up(r1,w0); down(r0,w1); down(r1,w0); (r0)} - 10N",
+   "Checkerboard and inverse checkerboard: physical 0101 for leakage between neighbours",
+   "Walking 1/0: O(n^2), only on small blocks or samples",
+   "GALPAT/butterfly: base cell read against every other, catches recovery faults",
+   "Pause/retention: write, wait 64-200 ms hot, read",
+   "Hammer: repeated activates on aggressors, read victims"
+  ],
+  "f": "Follow-up: which pattern catches address decoder faults, and why order matters."
+ },
+ {
+  "c": "TEST",
+  "t": "What memory fault models do test patterns target?",
+  "q": [
+   "fault model",
+   "stuck at",
+   "transition fault",
+   "coupling fault",
+   "bridging",
+   "address decoder fault",
+   "retention fault",
+   "neighbourhood pattern sensitive"
+  ],
+  "a": "Stuck-at zero or one, transition faults where a cell cannot make one of the two transitions, coupling or bridging faults where writing one cell disturbs another, address decoder faults where no cell, the wrong cell or several cells are accessed, data retention faults, sense-amplifier recovery faults, and neighbourhood pattern-sensitive faults where a cell fails only for particular surrounding data.",
+  "k": [
+   "SA0/SA1, TF, CF (idempotent, inversion, state), AF, DRF, NPSF",
+   "March tests are built to cover SA, TF, CF and AF in linear time",
+   "Pattern-sensitive faults need physical neighbourhood knowledge and scrambling tables",
+   "Address scrambling means the logical address is not the physical location",
+   "Fault model choice drives test time, which drives cost"
+  ],
+  "f": "Follow-up: why address scrambling matters when you analyse a bitmap."
+ },
+ {
+  "c": "TEST",
+  "t": "Why are semiconductor devices tested at different voltages and temperatures?",
+  "q": [
+   "why test at different voltages",
+   "temperature corners",
+   "voltage corners",
+   "corner testing",
+   "vmin",
+   "hot cold test",
+   "why test corners"
+  ],
+  "a": "Because the part is sold against a specification across a voltage and temperature range, and different failure mechanisms appear at different corners. Hot exposes leakage and retention failures. Cold raises threshold voltage and exposes hold-time and boosted-level failures. Low Vdd is the worst case for speed and sense margin. High Vdd stresses oxide and exposes hold violations and latch-up. Testing only at nominal would ship parts that fail in the field.",
+  "k": [
+   "Hot: leakage doubles per 10 C -> retention and IDD standby fails",
+   "Cold: Vth rises, carriers faster -> hold-time and marginal Vpp fails",
+   "Low Vdd: worst case for speed, sense margin and noise immunity",
+   "High Vdd: oxide stress, hold violations, latch-up",
+   "Together the corners map the operating window - that is what a shmoo shows"
+  ],
+  "f": "Follow-up: guard-banding test limits inside spec limits, and what that costs in yield."
+ },
+ {
+  "c": "TEST",
+  "t": "What is a shmoo plot and how do you read one?",
+  "q": [
+   "shmoo",
+   "shmoo plot",
+   "operating window",
+   "vmin fmax",
+   "pass fail map",
+   "voltage frequency plot"
+  ],
+  "a": "A shmoo is a two-dimensional pass-fail map, usually supply voltage against frequency or a timing parameter, with each point shaded pass or fail. Its shape names the mechanism: a wall on the low-voltage side is a speed or sense-margin limit, a wall at high voltage suggests hold or leakage, a notch or island suggests a resonance or a specific pattern interaction, and a cliff that moves with temperature points at a thermally activated mechanism.",
+  "k": [
+   "Axes: Vdd vs frequency, or Vdd vs a timing parameter such as tRCD",
+   "Low-Vdd wall = setup/speed or sense margin limited",
+   "High-Vdd wall = hold violation, leakage or latch-up",
+   "Holes or islands = pattern-dependent or resonance effects",
+   "Compare shmoos across temperature to separate mechanisms"
+  ],
+  "f": "Follow-up: how a shmoo distinguishes a setup failure from a hold failure."
+ },
+ {
+  "c": "TEST",
+  "t": "What are failure bins and how are they used?",
+  "q": [
+   "failure bins",
+   "bin",
+   "binning",
+   "soft bin",
+   "hard bin",
+   "bin 1",
+   "bin map",
+   "categorise failures"
+  ],
+  "a": "A bin is a numbered category the tester assigns to each die or part. Bin one is normally full pass, soft bins separate speed grades, and hard bins group the physical failure class. Bins are the bridge from test to yield engineering: Pareto by bin tells you what to attack, and the bin map on the wafer tells you whether the cause is process, equipment, design or probe.",
+  "k": [
+   "Typical taxonomy: gross/continuity, IDD leakage, single-bit, single-row, single-column, row+column, block, no-response, retention, timing, repairable vs not",
+   "Soft bins grade good parts; hard bins classify failures",
+   "Bin counts feed the Pareto; bin maps feed signature analysis",
+   "Repairable versus unrepairable is the key economic split at probe",
+   "Always check bin definitions before comparing across test programs"
+  ],
+  "f": "Follow-up: how you would investigate a single bin that doubled overnight."
+ },
+ {
+  "c": "TEST",
+  "t": "What is a guard band and why does test use one?",
+  "q": [
+   "guard band",
+   "test limit",
+   "spec limit",
+   "margin",
+   "guardband",
+   "overtest",
+   "escape"
+  ],
+  "a": "A guard band is the deliberate gap between the test limit and the datasheet specification limit. It absorbs tester accuracy, temperature and voltage setting error, drift between insertions, and ageing over the product's life. Too small and you ship escapes; too large and you scrap good parts. The size is chosen from measured correlation and tester repeatability studies, not from a feeling.",
+  "k": [
+   "Test limit is tighter than spec limit, by design",
+   "Covers tester accuracy, setup error, drift, ageing",
+   "Measured by gauge R&R and correlation between testers",
+   "Too tight: yield loss. Too loose: DPPM escapes",
+   "Quantify both costs before changing one"
+  ],
+  "f": "Follow-up: how you would justify loosening a guard band with data."
+ },
+ {
+  "c": "TEST",
+  "t": "What is ATE, and what does a test program contain?",
+  "q": [
+   "ate",
+   "automatic test equipment",
+   "tester",
+   "test program",
+   "load board",
+   "pattern generator",
+   "algorithmic pattern generator",
+   "test time"
+  ],
+  "a": "Automatic test equipment drives the device: pin electronics for levels and timing, a parametric measurement unit for DC, an algorithmic pattern generator for memory patterns, and a controller with a results datalog. A test program defines the setup, the test list with limits and bins, the patterns, and the flow, including which failures stop further testing. Test time per part is money, so pattern selection is an economic decision.",
+  "k": [
+   "Pin electronics, PMU, algorithmic pattern generator, per-pin timing",
+   "Load board or probe card provides the electrical interface",
+   "Datalog records parametric values, failing addresses and bins",
+   "Test time per insertion is a direct cost per part",
+   "Memory BIST moves some patterns on-die to cut tester time"
+  ],
+  "f": "Follow-up: how BIST changes the tester cost equation."
+ },
+ {
+  "c": "TEST",
+  "t": "How do you test DRAM retention?",
+  "q": [
+   "retention test",
+   "pause test",
+   "data retention",
+   "weak cell screen",
+   "how to test retention",
+   "soak"
+  ],
+  "a": "Write a known pattern, disable refresh, wait a defined pause longer than the spec window, at the hot corner, then read and compare. Repeat with the inverse pattern because retention is data-dependent, and repeat the whole screen several times because variable retention time cells migrate between states. The failing addresses then go to redundancy analysis or to the retention bin.",
+  "k": [
+   "Pause longer than spec, at or above 85 C, refresh disabled",
+   "Both pattern polarities - retention depends on stored state and neighbours",
+   "Repeat passes to catch VRT cells",
+   "Long pauses dominate test time, so the screen is a cost-vs-escape trade",
+   "On-die ECC may mask single-cell fails - account for it"
+  ],
+  "f": "Follow-up: how test time is traded against DPPM escape rate for VRT."
+ },
+ {
+  "c": "TEST",
+  "t": "What is known-good-die and why does it matter for stacked memory?",
+  "q": [
+   "known good die",
+   "kgd",
+   "stacked die",
+   "hbm test",
+   "tsv",
+   "3d stack",
+   "die level test"
+  ],
+  "a": "Known-good-die means a bare die proven at wafer level to the same confidence as a packaged part, because once dies are stacked, one bad die ruins the whole stack. For HBM and 3D stacks the compound yield makes this decisive: eight dies at ninety-nine percent each give ninety-two percent stack yield, so wafer-level test coverage, including TSV continuity, has to be very high.",
+  "k": [
+   "Stack yield is the product of die yields - small losses compound fast",
+   "Needs full functional and retention coverage at wafer level",
+   "TSV opens, shorts and leakage are stack-specific failure modes",
+   "Post-stack repair and e-fuse redundancy recover some loss",
+   "Drives the economics of HBM pricing"
+  ],
+  "f": "Follow-up: compute an eight-high stack yield from a per-die yield."
+ },
+ {
+  "c": "YIELD",
+  "t": "How do you calculate yield?",
+  "q": [
+   "yield calculation",
+   "line yield",
+   "die yield",
+   "final yield",
+   "how to calculate yield",
+   "overall yield",
+   "gross die"
+  ],
+  "a": "Line yield is wafers out over wafers in. Die yield is good die over gross die on a wafer. Final yield is the product of line, die, assembly and test yields. Gross die per wafer is roughly pi times the radius squared over the die area, minus an edge term. And in DRAM you always quote die yield after repair, because redundancy makes a die with scattered single-bit fails a good die.",
+  "k": [
+   "Line yield = wafers out / wafers in",
+   "Die yield = good die / gross die",
+   "Final yield = line x die x assembly x test",
+   "Gross die ~ pi(d/2)^2/S - pi*d/sqrt(2S), the second term is edge loss",
+   "DRAM yield is always post-repair - state that explicitly"
+  ],
+  "f": "Follow-up: the defect-density models behind die yield."
+ },
+ {
+  "c": "YIELD",
+  "t": "What yield models do you know? Poisson, Murphy, negative binomial",
+  "q": [
+   "yield model",
+   "poisson",
+   "murphy",
+   "negative binomial",
+   "seeds",
+   "defect density",
+   "d0",
+   "clustering",
+   "yield equation"
+  ],
+  "a": "Poisson assumes defects scatter independently, giving yield equals e to the minus A D-zero, which is pessimistic for real wafers. Murphy integrates over a defect-density distribution and is less pessimistic. The negative binomial, with a clustering parameter alpha, fits real data best because defects cluster. In all of them doubling die area more than halves yield, which is the whole argument for shrinks and for redundancy.",
+  "k": [
+   "Poisson: Y = exp(-A*D0)",
+   "Murphy: Y = ((1 - exp(-A*D0))/(A*D0))^2",
+   "Negative binomial: Y = (1 + A*D0/alpha)^(-alpha); small alpha = heavy clustering",
+   "A is die area, D0 is defect density per unit area",
+   "Add a systematic yield factor Y0 for non-random loss"
+  ],
+  "f": "Follow-up: extract D0 from measured yield across two die sizes."
+ },
+ {
+  "c": "YIELD",
+  "t": "How do you do a Pareto analysis of failures?",
+  "q": [
+   "pareto",
+   "pareto analysis",
+   "80 20",
+   "top failure bins",
+   "cumulative percentage",
+   "prioritise failures"
+  ],
+  "a": "Sort failure bins by count descending, plot bars with a cumulative percentage line, and attack the bins that make up the first eighty percent. Then re-Pareto inside the top bin by lot, by equipment chamber, by wafer slot, by reticle field position. A bin flat across all wafers is usually design or process-wide; a bin spiking on wafers from one chamber is equipment. Always Pareto on counts and on dollars of yield loss, because they rank differently.",
+  "k": [
+   "Bars by count, descending, with a cumulative % line",
+   "Re-Pareto within the top bin by lot, tool, chamber, slot, reticle field",
+   "Flat across everything = systematic; spiky = excursion or equipment",
+   "Pareto by dollars as well as by count",
+   "One line in pandas: value_counts, cumsum, divide by sum"
+  ],
+  "f": "Follow-up: write the pandas code for a bin Pareto."
+ },
+ {
+  "c": "YIELD",
+  "t": "What do wafer map defect patterns tell you?",
+  "q": [
+   "wafer map",
+   "defect pattern",
+   "signature",
+   "edge ring",
+   "centre blob",
+   "scratch",
+   "radial",
+   "reticle repeat",
+   "cluster",
+   "donut"
+  ],
+  "a": "The spatial signature names the suspect. An edge ring points at etch or CMP non-uniformity, edge bead or handling. A centre blob points at deposition or CMP centre-fast behaviour. A radial or donut pattern points at spin or plasma uniformity. A scratch or line points at handling or a CMP particle. A pattern repeating at reticle pitch points at the mask or the stepper field. Random scatter is baseline particle defectivity.",
+  "k": [
+   "Edge ring: etch/CMP uniformity, edge bead, handling, temperature roll-off",
+   "Centre: deposition or CMP centre-fast, spin coat",
+   "Radial/donut: spin processes, plasma uniformity",
+   "Scratch: robot handling, CMP pad or slurry particle",
+   "Reticle-pitch repeat: mask defect - check the same field position on every die",
+   "Whole wafer: mis-process, wrong recipe, or a probe contact problem"
+  ],
+  "f": "Follow-up: how you would confirm a map is a real die failure and not a probe artefact."
+ },
+ {
+  "c": "YIELD",
+  "t": "How do you do root-cause analysis on a yield excursion?",
+  "q": [
+   "root cause",
+   "rca",
+   "yield excursion",
+   "failure analysis",
+   "8d",
+   "5 whys",
+   "fishbone",
+   "commonality",
+   "investigate yield drop"
+  ],
+  "a": "Define the failure precisely: bin, pattern, condition, magnitude, since when. Localise it with the wafer map and with commonality across lots, tools, chambers, slots and time. Form competing hypotheses that predict different observations. Test each with a designed experiment or a measurement. Confirm physically with failure analysis. Then prove the fix by removing and reinstating the cause, quantify the recovered yield, and add the monitor that would have caught it earlier.",
+  "k": [
+   "Define -> localise -> hypothesise -> experiment -> confirm -> fix -> verify -> standardise",
+   "Commonality analysis before mechanism theorising",
+   "FA tools: curve trace, emission microscopy, FIB cross-section, SEM/TEM, EDX",
+   "Formal frameworks: 5 Whys, fishbone (6M), 8D, FMEA",
+   "Close with an SPC limit or a check that prevents recurrence"
+  ],
+  "f": "Follow-up: give a real example with numbers - that is what they want."
+ },
+ {
+  "c": "YIELD",
+  "t": "What is SPC, and how do control limits differ from spec limits?",
+  "q": [
+   "spc",
+   "statistical process control",
+   "control chart",
+   "control limits",
+   "spec limits",
+   "western electric",
+   "x bar r",
+   "out of control"
+  ],
+  "a": "Statistical process control charts a process over time with a centre line and control limits at plus and minus three sigma of the process itself. Control limits come from the process; specification limits come from the customer. A process can be in control and still out of spec, or in spec and out of control. Western Electric rules flag non-random patterns such as runs, trends and points beyond two sigma.",
+  "k": [
+   "Control limits from process sigma; spec limits from the requirement - never mix them",
+   "Charts: X-bar and R, individuals and moving range, p-chart for proportions",
+   "Western Electric rules catch shifts before a point breaches a limit",
+   "An out-of-control signal demands an action, not a recalculation of limits",
+   "Confusing the two is a classic interview trap"
+  ],
+  "f": "Follow-up: process capability - Cp and Cpk."
+ },
+ {
+  "c": "YIELD",
+  "t": "What are Cp and Cpk?",
+  "q": [
+   "cp",
+   "cpk",
+   "process capability",
+   "ppk",
+   "1.33",
+   "capability index",
+   "centred process"
+  ],
+  "a": "Cp is the specification width divided by six sigma, so it measures spread against the allowed window assuming the process is centred. Cpk adds centring by taking the smaller of the distances to each limit over three sigma, so an off-centre process has Cpk below Cp. A Cpk of one point three three is the usual bar, corresponding to a four-sigma distance to the nearest limit. Ppk uses the overall long-term sigma rather than the within-subgroup sigma.",
+  "k": [
+   "Cp = (USL - LSL)/(6 sigma)",
+   "Cpk = min[(USL - mu), (mu - LSL)]/(3 sigma)",
+   "Cpk < Cp whenever the process is off centre",
+   "Cpk >= 1.33 commonly required; 1.67 for safety-critical",
+   "Cp/Cpk use short-term sigma; Pp/Ppk use long-term"
+  ],
+  "f": "Follow-up: a process with good Cp but poor Cpk - what do you do? Centre it."
+ },
+ {
+  "c": "YIELD",
+  "t": "What quality metrics does a memory supplier track?",
+  "q": [
+   "dppm",
+   "dpm",
+   "fit",
+   "mtbf",
+   "ort",
+   "quality metrics",
+   "reliability",
+   "early life failure",
+   "bathtub"
+  ],
+  "a": "Outgoing quality is DPPM, defective parts per million. Reliability is FIT, failures per billion device hours, and MTBF as its reciprocal for a constant hazard rate. Ongoing reliability testing samples shipped product under stress to confirm the field rate. Early life failure rate covers the first weeks, which is what burn-in attacks, and the bathtub curve ties the three phases together.",
+  "k": [
+   "DPPM: outgoing escapes per million shipped",
+   "FIT: failures per 10^9 device hours; MTBF = 1/failure rate",
+   "Bathtub: infant mortality, useful life, wear-out",
+   "Burn-in targets infant mortality; HTOL and ORT monitor useful life",
+   "Acceleration by Arrhenius for temperature, by voltage models for field stress"
+  ],
+  "f": "Follow-up: calculate a FIT rate from an HTOL sample result."
+ },
+ {
+  "c": "YIELD",
+  "t": "What is a DOE and when would you use one?",
+  "q": [
+   "doe",
+   "design of experiments",
+   "factorial",
+   "interaction",
+   "split lot",
+   "experiment design",
+   "taguchi"
+  ],
+  "a": "A designed experiment varies several factors systematically rather than one at a time, so you learn main effects and interactions in far fewer runs. In the fab it usually takes the form of a split lot: wafers from one lot processed with deliberate variations. You decide factors, levels and the response in advance, randomise where you can, include a control, and analyse with ANOVA rather than by eye.",
+  "k": [
+   "Full factorial 2^k, or fractional factorial when runs are expensive",
+   "Interactions are invisible to one-factor-at-a-time testing",
+   "Split lots are the fab's natural DOE vehicle",
+   "Define the response and the success criterion before running",
+   "Analyse with ANOVA and effect plots, not by inspection"
+  ],
+  "f": "Follow-up: a factor and an interaction you would test on a retention excursion."
+ },
+ {
+  "c": "YIELD",
+  "t": "How does die size affect yield and cost?",
+  "q": [
+   "die size",
+   "die area",
+   "cost per die",
+   "shrink",
+   "yield vs area",
+   "economics",
+   "wafer cost"
+  ],
+  "a": "Yield falls exponentially with die area, so cost per good die rises much faster than area. Doubling die area more than halves yield in any defect-limited model, and you also fit fewer dies on the wafer and lose more at the edge. That double penalty is why shrinks and redundancy matter so much in DRAM, where margins are thin and the product is a commodity.",
+  "k": [
+   "Y = exp(-A*D0) or the clustered equivalent - exponential in area",
+   "Gross die falls as area rises, with extra edge loss",
+   "Cost per good die = wafer cost / (gross die x yield)",
+   "Redundancy converts some defective die back into sellable ones",
+   "This is the core economic argument of the whole industry"
+  ],
+  "f": "Follow-up: compute cost per good die for two die sizes at the same D0."
+ },
+ {
+  "c": "STATS",
+  "t": "Mean, median, mode and when to use each",
+  "q": [
+   "mean",
+   "median",
+   "mode",
+   "average",
+   "central tendency",
+   "skew"
+  ],
+  "a": "Mean is the arithmetic average and is pulled by outliers. Median is the fiftieth percentile and resists them. Mode is the most frequent value, useful for categorical data like bin numbers. For test parameters report both mean and median: a gap between them tells you the distribution is skewed, which usually means a sub-population or an outlier group worth investigating.",
+  "k": [
+   "Mean is sensitive to outliers; median is robust",
+   "Mean > median suggests a right-skewed tail",
+   "Mode is the only one that works for categorical bins",
+   "Report a centre and a spread together, never alone",
+   "A bimodal distribution means two populations - split before summarising"
+  ],
+  "f": "Follow-up: what a bimodal parametric distribution tells you about the process."
+ },
+ {
+  "c": "STATS",
+  "t": "Standard deviation and variance - and why n minus 1?",
+  "q": [
+   "standard deviation",
+   "variance",
+   "sigma",
+   "bessel",
+   "n-1",
+   "sample vs population",
+   "spread",
+   "iqr"
+  ],
+  "a": "Variance is the mean squared deviation from the mean; standard deviation is its square root, in the same units as the data. Divide by n for a population and by n minus one for a sample, Bessel's correction, because the sample mean is itself estimated from the data and absorbs one degree of freedom. Other spread measures worth naming are range, interquartile range and coefficient of variation.",
+  "k": [
+   "sigma = sqrt(sum (x - mean)^2 / (n-1)) for a sample",
+   "n-1 corrects the downward bias of the sample variance",
+   "IQR = Q3 - Q1, robust to outliers",
+   "CV = sigma/mu, useful when comparing across scales",
+   "Standard error = sigma/sqrt(n) - the spread of the mean, not of the data"
+  ],
+  "f": "Follow-up: the difference between standard deviation and standard error."
+ },
+ {
+  "c": "STATS",
+  "t": "The normal distribution and the sigma rules",
+  "q": [
+   "normal distribution",
+   "gaussian",
+   "68 95 99.7",
+   "three sigma",
+   "six sigma",
+   "bell curve",
+   "z score",
+   "1.5 sigma shift"
+  ],
+  "a": "For a normal distribution, sixty-eight point three percent of values lie within one sigma, ninety-five point four within two, and ninety-nine point seven three within three. Six sigma with the conventional one point five sigma long-term shift corresponds to three point four defective parts per million. The central limit theorem is why sample means are normal even when the underlying measurements are not.",
+  "k": [
+   "1 sigma 68.3%, 2 sigma 95.4%, 3 sigma 99.73%",
+   "6 sigma with 1.5 sigma shift = 3.4 DPMO",
+   "Z = (x - mu)/sigma standardises any normal variable",
+   "Central limit theorem: means tend to normal as n grows",
+   "Check normality before assuming it - retention and lifetime are log-normal"
+  ],
+  "f": "Follow-up: which fab distributions are not normal, and what to use instead."
+ },
+ {
+  "c": "STATS",
+  "t": "Which distributions appear in semiconductor data?",
+  "q": [
+   "distributions",
+   "log normal",
+   "weibull",
+   "poisson",
+   "binomial",
+   "exponential",
+   "negative binomial",
+   "which distribution"
+  ],
+  "a": "Normal for parametric measurements like threshold voltage, supply current and timing margin. Log-normal for retention time, lifetime and particle size. Poisson for defect counts per wafer. Binomial for pass-fail counts out of n dies. Negative binomial for clustered defects, which is the realistic yield model. Weibull for reliability and time to failure, and exponential for the constant-hazard phase behind FIT rates.",
+  "k": [
+   "Normal: Vth, IDD, timing",
+   "Log-normal: retention time, lifetime, particle size",
+   "Poisson: defect counts; Binomial: pass/fail counts",
+   "Negative binomial: clustered defects, the real yield model",
+   "Weibull: reliability, with shape beta telling you infant/random/wear-out"
+  ],
+  "f": "Follow-up: what the Weibull shape parameter tells you about a failure mode."
+ },
+ {
+  "c": "STATS",
+  "t": "How do you detect outliers?",
+  "q": [
+   "outliers",
+   "3 sigma rule",
+   "iqr rule",
+   "tukey fence",
+   "mad",
+   "robust z score",
+   "pat",
+   "part average testing",
+   "anomaly"
+  ],
+  "a": "Three defensible rules. Three sigma, flagging values more than three standard deviations from the mean, which assumes normality. Tukey fences, below Q1 minus one point five times the IQR or above Q3 plus the same, which is distribution-free. And robust Z using median and median absolute deviation, best when the outliers would corrupt sigma itself. In test, part average testing deliberately scraps statistical outliers that passed the spec limits, because they are latent reliability risks.",
+  "k": [
+   "3-sigma: simple, assumes normality, corrupted by the outliers themselves",
+   "Tukey: Q1 - 1.5 IQR, Q3 + 1.5 IQR, distribution-free",
+   "Robust Z = 0.6745(x - median)/MAD",
+   "PAT and dynamic PAT scrap in-spec outliers for reliability",
+   "Always ask: measurement artefact, real weak part, or process excursion?"
+  ],
+  "f": "Follow-up: justify scrapping a part that passed every spec limit."
+ },
+ {
+  "c": "STATS",
+  "t": "What is correlation, and what are its traps?",
+  "q": [
+   "correlation",
+   "pearson",
+   "spearman",
+   "r squared",
+   "causation",
+   "confounder",
+   "scatter plot",
+   "relationship"
+  ],
+  "a": "Pearson r measures linear association between continuous variables from minus one to plus one; Spearman rho uses ranks and catches monotonic non-linear relationships; r squared is the fraction of variance explained. The traps are that correlation is not causation, that a single outlier can create or destroy an r, that a confounder can produce one, and that a strong non-linear relationship can show r near zero. Always plot the scatter before quoting the number.",
+  "k": [
+   "Pearson: linear; Spearman: monotonic, rank-based, robust",
+   "r^2 = fraction of variance explained",
+   "Outliers and confounders both manufacture spurious correlation",
+   "Plot before trusting - Anscombe's quartet is the standard warning",
+   "In yield work, correlate bin counts against chambers, slots and inline data"
+  ],
+  "f": "Follow-up: how you would move from a correlation to a demonstrated cause."
+ },
+ {
+  "c": "STATS",
+  "t": "Hypothesis testing: p-values, t-tests, ANOVA, chi-square",
+  "q": [
+   "hypothesis test",
+   "p value",
+   "t test",
+   "anova",
+   "chi square",
+   "significance",
+   "null hypothesis",
+   "confidence interval"
+  ],
+  "a": "State a null hypothesis, compute how probable the data would be under it, and reject if that p-value falls below your threshold, usually zero point zero five. Use a t-test to compare two means, ANOVA for several groups, and chi-square for categorical counts such as bin distribution across chambers. Report a confidence interval alongside the p-value, because an interval tells you the size of the effect and a p-value alone does not.",
+  "k": [
+   "p = probability of data at least this extreme under the null",
+   "t-test: two means; ANOVA: 3+ groups; chi-square: counts",
+   "Paired t-test when the same units are measured twice",
+   "A confidence interval is more informative than a bare p",
+   "Statistical significance is not engineering significance"
+  ],
+  "f": "Follow-up: a statistically significant but practically irrelevant yield difference."
+ },
+ {
+  "c": "PYTHON",
+  "t": "How do you load and inspect a test log CSV in pandas?",
+  "q": [
+   "read csv",
+   "pandas basics",
+   "load data",
+   "dataframe",
+   "head info describe",
+   "import csv",
+   "read test log"
+  ],
+  "a": "Read it with pandas read underscore csv, then look before you compute: head for the shape of the records, info for dtypes and nulls, describe for the numeric summary, and shape for the size. For very large logs pass usecols to take only the columns you need, dtype to avoid object columns, and chunksize to stream it.",
+  "k": [
+   "df = pd.read_csv('ft_log.csv', usecols=[...], dtype={...})",
+   "df.head(); df.info(); df.describe(); df.shape",
+   "parse_dates=['timestamp'] for time columns",
+   "chunksize=100000 to iterate when it will not fit in memory",
+   "Check nulls and dtypes before any groupby - silent object columns ruin aggregations"
+  ],
+  "f": "Follow-up: compute yield per lot from that dataframe."
+ },
+ {
+  "c": "PYTHON",
+  "t": "Write code to compute yield by lot and a bin Pareto.",
+  "q": [
+   "yield by lot",
+   "groupby",
+   "pareto code",
+   "value counts",
+   "aggregate",
+   "pandas yield",
+   "failure summary"
+  ],
+  "a": "Group by lot, count the dies tested and the dies in bin one, and divide. For the Pareto, filter to failures, take value counts of the bin column, then a cumulative sum over the total for the cumulative percentage. Both are three or four lines.",
+  "k": [
+   "y = df.groupby('lot').agg(tested=('die_id','count'), good=('bin', lambda b:(b==1).sum()))",
+   "y['yield_pct'] = 100*y.good/y.tested",
+   "par = df[df.bin!=1].bin.value_counts().rename_axis('bin').reset_index(name='count')",
+   "par['cum_pct'] = 100*par['count'].cumsum()/par['count'].sum()",
+   "Sort descending and the Pareto is ready to plot"
+  ],
+  "f": "Follow-up: plot it with a bar chart and a cumulative line on a twin axis."
+ },
+ {
+  "c": "PYTHON",
+  "t": "How do you filter and select data in pandas?",
+  "q": [
+   "filter",
+   "filtering",
+   "data filtering",
+   "filter data",
+   "loc iloc",
+   "boolean mask",
+   "mask",
+   "query",
+   "select rows",
+   "subset",
+   "chained assignment",
+   "settingwithcopywarning"
+  ],
+  "a": "Boolean masks for conditions, combined with ampersand and pipe and wrapped in parentheses, or the query method for a readable string expression. Use loc for label-based selection and iloc for position-based. The classic bug is chained assignment, writing df bracket mask bracket column equals something, which may write to a copy; use df dot loc with the mask and the column instead.",
+  "k": [
+   "fails = df[(df.bin != 1) & (df.temp_c >= 85)]",
+   "df.query('temp_c >= 85 and vdd < 1.14')",
+   ".loc is label-based, .iloc is position-based",
+   "df.loc[mask, 'col'] = value - never df[mask]['col'] = value",
+   "isin, between, str.contains and notna cover most remaining filters"
+  ],
+  "f": "Follow-up: what SettingWithCopyWarning actually means."
+ },
+ {
+  "c": "PYTHON",
+  "t": "Pandas: merge, pivot, reshape and cleaning",
+  "q": [
+   "merge",
+   "join",
+   "pivot table",
+   "reshape",
+   "melt",
+   "dropna",
+   "fillna",
+   "duplicates",
+   "clean data"
+  ],
+  "a": "Merge joins two frames on keys with the usual how options. Pivot table reshapes long data into a matrix, which is how you turn a datalog into a lot-by-bin table or an x-y grid for a wafer map. For cleaning: dropna with a subset, drop duplicates, fillna with a median rather than a zero, and astype category for repeated strings to save memory.",
+  "k": [
+   "df.merge(lots, on='lot', how='left')",
+   "df.pivot_table(index='lot', columns='bin', values='die_id', aggfunc='count', fill_value=0)",
+   "melt() goes back from wide to long",
+   "dropna(subset=[...]), drop_duplicates(), fillna({'vdd': df.vdd.median()})",
+   "astype('category') for repeated labels; it also speeds up groupby"
+  ],
+  "f": "Follow-up: build a wafer map array from x, y and bin columns."
+ },
+ {
+  "c": "PYTHON",
+  "t": "What do you know about NumPy?",
+  "q": [
+   "numpy",
+   "array",
+   "broadcasting",
+   "vectorise",
+   "axis",
+   "slicing",
+   "ndarray",
+   "why numpy fast"
+  ],
+  "a": "NumPy arrays are typed, fixed size and contiguous, so operations run as compiled loops and are ten to a hundred times faster than Python loops. The things to know are shape and reshape, that slicing returns a view rather than a copy, broadcasting rules where dimensions align from the right and size-one dimensions stretch, boolean masking, axis equals zero down the columns versus one across rows, and the nan-aware functions.",
+  "k": [
+   "Vectorise instead of looping - that is the whole point",
+   "Slices are views: modifying a slice modifies the original",
+   "Broadcasting aligns from the trailing dimension; size-1 stretches",
+   "a[a > 3], np.where(cond, x, y) for conditional selection",
+   "np.nanmean, np.nanstd for data with holes; rng = np.random.default_rng(seed)"
+  ],
+  "f": "Follow-up: why a view versus a copy matters when you modify data in place."
+ },
+ {
+  "c": "PYTHON",
+  "t": "How do you plot test data in Python?",
+  "q": [
+   "matplotlib",
+   "plot",
+   "plotting",
+   "plots",
+   "chart",
+   "charting",
+   "graph",
+   "histogram",
+   "boxplot",
+   "scatter",
+   "wafer map plot",
+   "pareto chart",
+   "visualisation",
+   "visualization",
+   "figure"
+  ],
+  "a": "Matplotlib with the object API: create a figure and axes, draw, label the axes with units, then save. Histogram for a parameter distribution, boxplot by lot to compare spread, scatter for correlation, a twin axis for a Pareto's cumulative line, and imshow or pcolormesh over a pivoted x-y grid for a wafer map or a shmoo.",
+  "k": [
+   "fig, ax = plt.subplots(figsize=(8,4)) - use the axes API, not plt state",
+   "ax.bar + ax.twinx().plot for a Pareto with a cumulative line",
+   "ax.hist for distributions, ax.boxplot for lot-to-lot spread",
+   "plt.imshow(grid) for wafer maps and shmoos, with a discrete colormap for bins",
+   "Always label axes with units; savefig(dpi=150, bbox_inches='tight')"
+  ],
+  "f": "Follow-up: sketch the code for a wafer bin map."
+ },
+ {
+  "c": "PYTHON",
+  "t": "How do you parse a big text datalog in Python?",
+  "q": [
+   "parse log",
+   "regex",
+   "re module",
+   "large file",
+   "chunk",
+   "streaming",
+   "text parsing",
+   "read line by line"
+  ],
+  "a": "Stream it rather than loading it: open the file and iterate line by line inside a with block, match the lines you care about with a compiled regular expression, and accumulate into a list of records or a Counter. For a structured CSV too large for memory, use pandas read csv with chunksize and reduce each chunk. Never build the whole file in memory just to count things.",
+  "k": [
+   "with open(path) as f: for line in f: ... - constant memory",
+   "pat = re.compile(r'FAIL addr=(\\w+) bin=(\\d+)'); m = pat.search(line)",
+   "collections.Counter for tallies, defaultdict(list) for grouping",
+   "pd.read_csv(path, chunksize=200000) then concat the reduced results",
+   "glob or pathlib.rglob to walk a lot directory"
+  ],
+  "f": "Follow-up: turn the parsed records into a dataframe and Pareto them."
+ },
+ {
+  "c": "PYTHON",
+  "t": "Core Python a test engineer should have ready",
+  "q": [
+   "python basics",
+   "list comprehension",
+   "dictionary",
+   "file handling",
+   "function",
+   "argparse",
+   "exception",
+   "data structures"
+  ],
+  "a": "File handling with the with statement, list and dict comprehensions, dictionaries and sets for lookups, Counter and defaultdict from collections, f-strings for formatting, functions with sensible defaults, try and except around parsing, argparse so the script is reusable, and pathlib for file paths. That set covers almost every real scripting task on a test floor.",
+  "k": [
+   "with open(p) as f - closes even on exception",
+   "[x for x in rows if x.bin != 1] and {k: v for ...}",
+   "collections.Counter(bins).most_common(5) is a one-line Pareto",
+   "f'{yield_pct:.2f}%' for formatting",
+   "argparse + if __name__ == '__main__': makes a script a tool"
+  ],
+  "f": "Follow-up: write a script that walks a directory of logs and emits a summary CSV."
+ },
+ {
+  "c": "GENAI",
+  "t": "What is prompt engineering, and how do you do it well?",
+  "q": [
+   "prompt engineering",
+   "prompting",
+   "write a prompt",
+   "good prompt",
+   "zero shot",
+   "few shot",
+   "chain of thought",
+   "system prompt",
+   "temperature",
+   "context window"
+  ],
+  "a": "Give the model a role and the real context, state the task and the output format explicitly, show an example of input and expected output, set constraints such as units, column names and library, ask for assumptions when the answer must be checkable, and iterate by feeding back the actual error rather than restating the request. Decompose a large job into steps and verify each one.",
+  "k": [
+   "Role + context + task + format + constraints + example",
+   "Zero-shot, few-shot, chain-of-thought are the three basic modes",
+   "Lower temperature for deterministic engineering output",
+   "Ask for assumptions and edge cases, then check them",
+   "Iterate with the real error message, not a reworded request"
+  ],
+  "f": "Follow-up: a prompt you would write to parse a new datalog format."
+ },
+ {
+  "c": "GENAI",
+  "t": "How do you use AI to write code safely at work?",
+  "q": [
+   "ai assisted coding",
+   "copilot",
+   "code generation",
+   "ai coding workflow",
+   "review generated code",
+   "llm for code"
+  ],
+  "a": "AI drafts, I specify and verify. It earns its keep on boilerplate parsers, pandas one-liners, regex, plotting code, unit tests and explaining inherited scripts. What does not change is that generated code is reviewed and tested before it touches real data: I verify on a subset with a known answer, check boundary behaviour, and never paste proprietary wafer data or confidential test logs into an external tool.",
+  "k": [
+   "Good for: parsers, regex, plots, tests, docstrings, code explanation, translation",
+   "Always validate on a known-answer subset before production use",
+   "Check edge cases: empty file, missing column, duplicate rows, nulls",
+   "Never paste proprietary test data or customer data into external tools",
+   "The engineer owns the result, not the model"
+  ],
+  "f": "The confidentiality sentence is often the real thing being tested - say it unprompted."
+ },
+ {
+  "c": "GENAI",
+  "t": "How would you use generative AI in test and yield work?",
+  "q": [
+   "ai for data analysis",
+   "automation with ai",
+   "genai use case",
+   "ai in semiconductor",
+   "practical ai",
+   "llm automation"
+  ],
+  "a": "Realistic uses: draft a script that walks a lot directory and builds a yield summary; generate Pareto and wafer-map plotting code; summarise a few hundred failure comments into themes; propose candidate root causes from a signature description; write the cron entry and log rotation around a nightly report; turn a verbal spec into a March pattern definition. The pattern is: AI drafts, I specify and verify, the pipeline runs unattended, a human reads the exception report.",
+  "k": [
+   "Script drafting and refactoring of existing lab scripts",
+   "Summarising unstructured failure comments and shift reports",
+   "Generating plotting and reporting boilerplate",
+   "Explaining legacy Perl or TCL test programs",
+   "Humans stay in the loop on anything numerically load-bearing"
+  ],
+  "f": "Follow-up: a task you would NOT hand to AI, and why."
+ },
+ {
+  "c": "GENAI",
+  "t": "What are the limits of large language models?",
+  "q": [
+   "limitations",
+   "hallucination",
+   "llm limits",
+   "risks of ai",
+   "accuracy",
+   "stale knowledge",
+   "non deterministic"
+  ],
+  "a": "Hallucinated APIs and fabricated numbers, stale knowledge of tool versions, no access to your fab's data or conventions unless you supply them, non-determinism between runs, and confident wrong answers on domain physics. The mitigation is always the same: ground it in real data, constrain the output, and validate against something you already know.",
+  "k": [
+   "Hallucination: plausible but wrong, stated confidently",
+   "Knowledge cutoff and version drift in libraries",
+   "No access to internal data unless given - and giving it may be prohibited",
+   "Non-deterministic output between runs",
+   "Mitigation: grounding, constraints, validation, human review"
+  ],
+  "f": "Follow-up: how retrieval-augmented generation reduces hallucination."
+ },
+ {
+  "c": "GENAI",
+  "t": "What is RAG, and when do you fine-tune instead of prompt?",
+  "q": [
+   "rag",
+   "retrieval augmented generation",
+   "fine tuning",
+   "embeddings",
+   "vector database",
+   "grounding",
+   "prompt vs fine tune"
+  ],
+  "a": "Retrieval-augmented generation retrieves relevant documents from your own corpus and puts them in the prompt, so the answer is grounded in your data and can cite it. Prompting is the default because it is instant and cheap; fine-tuning is for a fixed style or format at scale, or a narrow task where prompts are too long. For most engineering workflows RAG plus a good prompt beats fine-tuning.",
+  "k": [
+   "RAG: embed documents, retrieve the relevant ones, answer from them",
+   "Keeps answers current without retraining, and lets you cite sources",
+   "Fine-tune for consistent format, style, or a narrow repeated task",
+   "Prompting first - it is cheaper and faster to iterate",
+   "Both still need validation on known-answer cases"
+  ],
+  "f": "Follow-up: how you would build a RAG index over internal test documentation."
+ },
+ {
+  "c": "GENAI",
+  "t": "What is an AI agent and tool use?",
+  "q": [
+   "agent",
+   "tool use",
+   "function calling",
+   "mcp",
+   "automation agent",
+   "ai agent"
+  ],
+  "a": "An agent is a model given tools and a loop: it decides which tool to call, reads the result, and continues until the task is done. Tools are ordinary functions with described parameters, so the model can query a database, run a script or fetch a file. It matters for engineering because it turns a chat answer into an executed workflow, and it raises the stakes on permissions and verification.",
+  "k": [
+   "Model + tools + loop = agent",
+   "Function calling describes each tool's parameters to the model",
+   "Useful for multi-step jobs: fetch, compute, plot, report",
+   "Give it the narrowest permissions that work",
+   "Log every tool call - verification matters more, not less"
+  ],
+  "f": "Follow-up: what you would let an agent do unattended on test data, and what you would not."
+ },
+ {
+  "c": "DEBUG",
+  "t": "How do you approach debugging a problem?",
+  "q": [
+   "debugging",
+   "debug approach",
+   "methodology",
+   "how do you debug",
+   "troubleshoot",
+   "problem solving",
+   "systematic"
+  ],
+  "a": "Observe precisely: what fails, which bin, which condition, how often, since when, on what material. Reproduce and bound it down to a minimum case, and note what makes it disappear. Divide the space with measurements that split the possibilities in half. Form competing hypotheses that predict different observations, design an experiment that discriminates between them, measure, then validate by removing and reinstating the cause. Finally quantify the recovery and add the monitor that would have caught it earlier.",
+  "k": [
+   "Observe -> reproduce -> bound -> divide -> hypothesise -> experiment -> validate -> prevent",
+   "A failure you cannot state exactly, you cannot debug",
+   "Binary search the possibility space; do not guess",
+   "Change one thing at a time; keep a timestamped log",
+   "Check the measurement setup before blaming the device"
+  ],
+  "f": "Follow-up: a real example with numbers - have one ready."
+ },
+ {
+  "c": "DEBUG",
+  "t": "How do you formulate a good hypothesis?",
+  "q": [
+   "hypothesis",
+   "hypothesis formulation",
+   "falsifiable",
+   "competing hypotheses",
+   "theory",
+   "prediction"
+  ],
+  "a": "Write it down, make it falsifiable, and make sure competing hypotheses predict different observations. Saying the cell is leaky and saying the sense amplifier is offset both explain a failing bit, but they predict different temperature and voltage behaviour. State which observation would kill each one before you measure, otherwise you will fit whatever you see to whatever you already believed.",
+  "k": [
+   "Falsifiable: name the observation that would disprove it",
+   "Competing hypotheses must predict DIFFERENT results, or the test is useless",
+   "Write the prediction before the measurement - avoids confirmation bias",
+   "Rank by prior likelihood and by cost to test, then test the cheap discriminator first",
+   "Keep the rejected ones written down; they often come back"
+  ],
+  "f": "Follow-up: two hypotheses for a retention excursion and the one measurement that separates them."
+ },
+ {
+  "c": "DEBUG",
+  "t": "How do you design an experiment to test a hypothesis?",
+  "q": [
+   "experiment design",
+   "experiments",
+   "experiment",
+   "run an experiment",
+   "measurements",
+   "split lot",
+   "controlled experiment",
+   "one variable",
+   "control group",
+   "doe debug"
+  ],
+  "a": "One variable at a time, or a proper designed experiment when variables interact. Define in advance what result would kill the hypothesis. Include a control and a known-good reference so you can tell a real effect from a drift. Size the sample so the effect you care about is detectable. And run it on material you can get again, so the result is reproducible rather than anecdotal.",
+  "k": [
+   "Define the response and the kill criterion before running",
+   "Always include a control and a known-good reference unit",
+   "Randomise order where drift is possible",
+   "Sample size from the effect size you need to detect",
+   "Split lots are the fab's standard experimental vehicle"
+  ],
+  "f": "Follow-up: how many units you would need, and how you would decide."
+ },
+ {
+  "c": "DEBUG",
+  "t": "How do you validate that a fix really worked?",
+  "q": [
+   "validation",
+   "verify fix",
+   "confirm root cause",
+   "prove the fix",
+   "regression",
+   "recurrence"
+  ],
+  "a": "A fix that only correlates is not confirmed. The failure must come back when you reinstate the cause and go away when you remove it, on material that was not part of the original investigation. Then quantify the recovered yield or the DPPM reduction, check that nothing else moved, and add the SPC limit, monitor or checklist item that would have caught it earlier.",
+  "k": [
+   "Remove the cause and the failure goes; reinstate it and it returns",
+   "Verify on fresh material, not the lot you debugged on",
+   "Quantify the recovery in yield, DPPM or dollars",
+   "Check for side effects on other bins and parameters",
+   "Close with prevention: monitor, limit, procedure"
+  ],
+  "f": "Follow-up: what you add so the same excursion is caught in hours, not weeks."
+ },
+ {
+  "p": 1,
+  "c": "DEBUG",
+  "t": "Tell me about a debugging example with numbers.",
+  "q": [
+   "example",
+   "worked example",
+   "star answer",
+   "tell me about a time",
+   "debugging story",
+   "real example"
+  ],
+  "a": "Use a real incident of your own - a lab, project or coursework problem counts - told in this shape. What failed, with its numbers. How you bounded it to a minimum case. Two competing explanations and the one measurement that separated them. The fix, the result in numbers, and what you added so it would not recur. For illustration only, not your story: a bin rises from 0.3 to 4 percent on one probe station; re-probing elsewhere passes, so it is the setup, not the die; touchdown count correlates and soak time does not; a probe-card clean restores it.",
+  "k": [
+   "Shape: observation -> bound -> competing hypotheses -> discriminating measurement -> fix -> prevention",
+   "Always carry the numbers: before, after, correlation, time to resolve",
+   "Say what you ruled out and how, not just what the answer was",
+   "Credit the team where real, but be clear about your own contribution",
+   "End with the preventive action - that is what separates senior answers"
+  ],
+  "f": "Have two of these ready: one you solved, one that taught you something when you were wrong."
+ },
+ {
+  "c": "DEBUG",
+  "t": "What do you check before blaming the device?",
+  "q": [
+   "measurement setup",
+   "false fail",
+   "probe problem",
+   "contact resistance",
+   "test artefact",
+   "setup error",
+   "not the die"
+  ],
+  "a": "A surprising fraction of device failures are not the device. Check contact resistance and continuity, probe tip condition and touchdown count, load board and cable integrity, the calibration date, the temperature actually reached versus set, the test program revision, and the limits themselves. Re-test, re-site and re-probe: if the failure follows the site rather than the part, it is the setup.",
+  "k": [
+   "Does the failure follow the part, or the site/socket/channel?",
+   "Continuity and contact resistance first, always",
+   "Compare against a known-good golden unit",
+   "Check what changed: program revision, tester, card, recipe, operator",
+   "Confirm the measured temperature, not the setpoint"
+  ],
+  "f": "Follow-up: how you distinguish a probe artefact from a real yield loss on a wafer map."
+ },
+ {
+  "c": "LINUX",
+  "t": "Which Linux commands do you use daily?",
+  "q": [
+   "linux commands",
+   "basic commands",
+   "shell",
+   "bash",
+   "ls cd grep",
+   "command line",
+   "unix",
+   "cli"
+  ],
+  "a": "Navigation with pwd, cd, ls minus l t r h. Files with cp, mv, rm, mkdir minus p, ln minus s, chmod. Reading with cat, less, head, tail minus f, wc minus l. Searching with grep minus r n and find. Transforming with awk, sed, cut, sort and uniq. Processes with ps, top, kill and nohup. Remote work with ssh, scp, rsync and tar. And man when I am unsure.",
+  "k": [
+   "ls -ltrh, du -sh, df -h for looking around",
+   "grep -rn PATTERN . and find . -name '*.log' -mtime -1",
+   "awk '{print $3}', sed 's/old/new/g', cut -d, -f2, sort -u, uniq -c",
+   "ps aux, top, kill -9, nohup cmd &, jobs/fg/bg",
+   "ssh, scp, rsync -avz, tar -czvf for remote and archives"
+  ],
+  "f": "Follow-up: build a one-line Pareto of failure codes from a log."
+ },
+ {
+  "c": "LINUX",
+  "t": "Give a shell one-liner that Paretos failures in a log.",
+  "q": [
+   "one liner",
+   "pipeline",
+   "grep awk sort uniq",
+   "count failures",
+   "shell pipeline",
+   "top failures"
+  ],
+  "a": "grep minus i fail on the log, pipe to awk printing the field with the failure code, pipe to sort, pipe to uniq minus c, pipe to sort minus r n, pipe to head. That gives the top failure codes with counts, in one line, with no Python at all. It is the fastest first look at any new log file.",
+  "k": [
+   "grep -i fail test.log | awk '{print $4}' | sort | uniq -c | sort -rn | head",
+   "uniq -c requires sorted input - that is why sort comes first",
+   "sort -rn sorts numerically, descending",
+   "Add 'cut -d, -f3' instead of awk for CSV fields",
+   "wc -l at the end of any pipe gives you the count"
+  ],
+  "f": "Follow-up: do the same across 500 log files with find and xargs."
+ },
+ {
+  "c": "LINUX",
+  "t": "How do you use vi or vim?",
+  "q": [
+   "vi",
+   "vim",
+   "editor",
+   "modes",
+   "save and quit",
+   "wq",
+   "dd",
+   "search replace in vim"
+  ],
+  "a": "Modes are the whole concept: normal for navigation and operations, insert for typing, visual for selection, and command-line for colon commands. I use i, a or o to insert, Escape to return, colon w to write, colon q to quit, colon w q to do both, dd to delete a line, yy and p to copy and paste, u to undo, slash to search, and colon percent s slash old slash new slash g to replace throughout.",
+  "k": [
+   ":w write, :q quit, :wq both, :q! discard",
+   "dd delete line, yy yank, p paste, u undo, Ctrl-r redo",
+   "/pattern then n to search; :%s/old/new/g to replace all",
+   "gg top, G bottom, :set nu for line numbers",
+   "Why it matters: on a remote tester or server, vi is what is installed"
+  ],
+  "f": "Practice at OpenVim and Vim Hero - both are linked in the reference library."
+ },
+ {
+  "c": "LINUX",
+  "t": "How do you compare two files or logs?",
+  "q": [
+   "diff",
+   "tkdiff",
+   "compare files",
+   "file comparison",
+   "side by side",
+   "what changed",
+   "patch"
+  ],
+  "a": "diff minus u for a unified comparison, diff minus y for side by side, diff minus r to compare whole directories, and diff minus w to ignore whitespace. For anything I need to read carefully, tkdiff gives a graphical side-by-side with synchronised scrolling. The daily use is finding what changed between the test program or recipe that worked and the one that does not.",
+  "k": [
+   "diff -u old new - the standard unified format",
+   "diff -y side by side; diff -r for directories; diff -w ignores whitespace",
+   "tkdiff for a visual, scroll-synchronised comparison",
+   "comm for sorted set comparison; cmp for binary files",
+   "Pair it with version control history where it exists"
+  ],
+  "f": "Follow-up: compare two datalogs where line order differs - sort both first."
+ },
+ {
+  "c": "LINUX",
+  "t": "How does cron work, and what goes wrong with it?",
+  "q": [
+   "cron",
+   "crontab",
+   "schedule",
+   "automate",
+   "nightly job",
+   "cron syntax",
+   "scheduled task"
+  ],
+  "a": "Five fields then the command: minute, hour, day of month, month, day of week. crontab minus e edits, minus l lists, minus r removes. Two things always go wrong: cron runs with a minimal environment, so you must use absolute paths and set PATH explicitly; and it mails output rather than showing it, so always redirect to a log with two greater-than and two-greater-ampersand-one.",
+  "k": [
+   "*/15 * * * * /path/script.sh - every 15 minutes",
+   "0 2 * * * /path/nightly.py >> /var/log/nightly.log 2>&1",
+   "30 6 * * 1 - 06:30 every Monday",
+   "Absolute paths always; cron's PATH is minimal",
+   "Test the expression at crontab.guru before trusting it"
+  ],
+  "f": "Follow-up: what you would schedule for a nightly yield report."
+ },
+ {
+  "c": "LINUX",
+  "t": "How do you manage processes and jobs on Linux?",
+  "q": [
+   "process",
+   "ps aux",
+   "top",
+   "kill",
+   "nohup",
+   "background job",
+   "screen",
+   "tmux",
+   "long running"
+  ],
+  "a": "ps aux to list, top or htop to watch live, kill with the PID and kill minus nine when it will not die. Append ampersand to run in the background, nohup so it survives logout, and jobs, fg and bg to move things around. For anything long-running on a remote machine I use screen or tmux so the session survives a dropped connection.",
+  "k": [
+   "ps aux | grep name; top; htop",
+   "kill PID, then kill -9 PID only if it ignores the first",
+   "nohup cmd & and redirect output to a log",
+   "screen or tmux for long remote jobs - detach and reattach",
+   "nice/renice to keep a batch job from starving the machine"
+  ],
+  "f": "Follow-up: a job must survive your laptop sleeping - what do you do?"
+ },
+ {
+  "c": "LINUX",
+  "t": "File permissions and ownership in Linux",
+  "q": [
+   "permissions",
+   "chmod",
+   "chown",
+   "755",
+   "umask",
+   "rwx",
+   "file ownership",
+   "sudo"
+  ],
+  "a": "Three groups of three bits: read, write and execute for user, group and others. chmod 755 means the owner can read, write and execute, and everyone else can read and execute. chown changes the owner, chgrp the group. Scripts need the execute bit before they run, and a shared lab directory usually wants group write plus the setgid bit so new files inherit the group.",
+  "k": [
+   "rwx = 4+2+1; 755 = rwxr-xr-x, 644 = rw-r--r--",
+   "chmod +x script.sh before running it",
+   "chown user:group file; umask sets the default for new files",
+   "Shared directories: group write plus setgid (chmod 2775)",
+   "Use sudo deliberately, never habitually"
+  ],
+  "f": "Follow-up: why your script says permission denied even though it exists."
+ },
+ {
+  "p": 1,
+  "c": "HR",
+  "t": "Tell me about yourself.",
+  "q": [
+   "tell me about yourself",
+   "introduce yourself",
+   "walk me through your resume",
+   "about you",
+   "introduction"
+  ],
+  "a": "Keep it to ninety seconds in three parts. What you are now, in one line. Two concrete things you have done that are relevant to this role, each with a result and a number. Then why this role, naming the specific thing about memory test or yield engineering that drew you. Do not recite your CV chronologically - they have it in front of them.",
+  "k": [
+   "Structure: present -> two relevant proofs with numbers -> why this role",
+   "Ninety seconds, not five minutes",
+   "Pick achievements that match the job description's own words",
+   "Numbers beat adjectives every time",
+   "End forward-looking, aimed at the job you are interviewing for"
+  ],
+  "f": "Prepare it word for word, then deliver it as if you had not."
+ },
+ {
+  "p": 1,
+  "c": "HR",
+  "t": "Why do you want to work in semiconductors / DRAM?",
+  "q": [
+   "why this role",
+   "why semiconductors",
+   "why dram",
+   "why this company",
+   "motivation",
+   "why memory"
+  ],
+  "a": "Give a real reason with evidence behind it. Memory is where physics, statistics and software meet daily: the cell is a capacitor leaking electrons, the answer to a yield excursion is in a dataset, and the tool you use to find it is a script you wrote. Then point at something you actually did - a course, a project, a paper you read - that shows the interest predates the interview.",
+  "k": [
+   "One honest reason, backed by something you did about it",
+   "Tie it to the actual work: physics + data + automation",
+   "Mention the specific product or process the team works on",
+   "Avoid generic praise of the company",
+   "Show you know it is a high-volume, cost-driven, data-rich business"
+  ],
+  "f": "Have a question ready about their specific process or test flow."
+ },
+ {
+  "p": 1,
+  "c": "HR",
+  "t": "Tell me about a time you failed or were wrong.",
+  "q": [
+   "failure",
+   "mistake",
+   "wrong",
+   "weakness",
+   "time you failed",
+   "learned from"
+  ],
+  "a": "Pick a real one, state it plainly, and spend most of the answer on what you changed afterwards. Good shape: here is what I believed, here is the evidence I under-weighted, here is what it cost, here is the habit I now have because of it. Interviewers are testing whether you can hold an error without defending it or collapsing.",
+  "k": [
+   "Real, not a disguised strength",
+   "Own it in one sentence; do not spread blame",
+   "Most of the answer is the correction and the new habit",
+   "Quantify the cost if you can",
+   "Show the habit has stuck - give a later example"
+  ],
+  "f": "Pair it with the debugging example where you were wrong first."
+ },
+ {
+  "p": 1,
+  "c": "HR",
+  "t": "What questions should I ask the interviewer?",
+  "q": [
+   "questions to ask",
+   "ask them",
+   "end of interview",
+   "my questions",
+   "questions for interviewer"
+  ],
+  "a": "Ask about the work, not the perks. What does a typical week look like for this role. Which failure mechanism is costing the team the most right now. How much of the job is scripting versus lab work. What does success look like at six months. And how test, yield and process engineering divide the work when an excursion hits.",
+  "k": [
+   "What is the biggest yield or quality challenge right now?",
+   "How is the work split between test, yield and process engineering?",
+   "How much of the role is Python and automation?",
+   "What does good look like at six months?",
+   "What would you change about the team's workflow if you could?"
+  ],
+  "f": "Always ask at least two. Having none reads as no interest."
+ },
+ {
+  "p": 1,
+  "c": "HR",
+  "t": "How do you handle working under pressure or with incomplete data?",
+  "q": [
+   "pressure",
+   "deadline",
+   "incomplete data",
+   "uncertainty",
+   "prioritise",
+   "stress",
+   "conflicting priorities"
+  ],
+  "a": "State what you know, what you do not, and what you are doing to close the gap. Under pressure I bound the problem first - what is the containment action that protects the customer while the investigation runs - then work the root cause on the normal method. The containment and the root cause are separate decisions on separate clocks, and saying that out loud is what reassures a manager.",
+  "k": [
+   "Containment first, root cause second - they run on different clocks",
+   "Say explicitly what is known, unknown and in progress",
+   "Escalate with data and a recommendation, not just a problem",
+   "Prioritise by customer risk and by cost of delay",
+   "Keep a written log - under pressure memory is unreliable"
+  ],
+  "f": "Have an example where containment and root cause genuinely differed."
+ }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "meet-copilot-web",
+  "private": true,
+  "description": "Browser companion for Meet Copilot: instant prepared answers for DRAM / semiconductor interviews",
+  "scripts": {
+    "test": "node test/lint.js && node test/selftest.js && node test/domtest.js && node test/domtest2.js",
+    "test:browser": "node test/browser.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.0.0"
+  }
+}
