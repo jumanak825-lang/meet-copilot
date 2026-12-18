@@ -52,6 +52,20 @@ class ClaudeCommand(unittest.TestCase):
             self.assertTrue(exe.lower().endswith(".exe"), exe)
 
 
+class LoadDocs(unittest.TestCase):
+    def test_hint_file_is_not_sent_as_a_document(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in [("notes.md", "TCAD notes"), ("whisper_hint.txt", "Sentaurus, Spectre")]:
+                with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                    f.write(text)
+            with mock.patch.object(app, "DOCS_DIR", d):
+                text, names = app.load_docs()[:2]
+        self.assertEqual(names, ["notes.md"])
+        self.assertNotIn("Sentaurus", text)
+
+
 class FakeClaude:
     def __init__(self):
         self.gen, self.asked, self.cancelled = 0, [], 0
