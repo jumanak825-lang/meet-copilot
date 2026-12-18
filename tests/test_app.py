@@ -66,6 +66,39 @@ class LoadDocs(unittest.TestCase):
         self.assertNotIn("Sentaurus", text)
 
 
+class WarmUp(unittest.TestCase):
+    def test_warm_up_uses_the_same_command_and_document_prefix(self):
+        from unittest import mock
+        sent = {}
+
+        class P:
+            def __init__(self, cmd, **kw):
+                sent["cmd"] = cmd
+                self.stdin = self
+
+            def write(self, text):
+                sent["msg"] = text
+
+            def close(self):
+                pass
+
+            def wait(self, timeout=None):
+                sent["done"] = True
+
+        c = app.Claude("claude.exe", "DOC TEXT")
+        with mock.patch.object(app.subprocess, "Popen", P):
+            c.warm_up()
+            for _ in range(100):
+                if "done" in sent:
+                    break
+                time.sleep(0.01)
+        self.assertEqual(sent["cmd"], c.command())
+        self.assertTrue(sent["msg"].startswith(c._message("")))
+        self.assertIn("DOC TEXT", sent["msg"])
+        self.assertEqual(c.gen, 0, "a warm-up must never disown or replace a real answer")
+        self.assertGreater(c.last_call, 0)
+
+
 class QuestionDetection(unittest.TestCase):
     def test_requests_and_questions_trigger(self):
         for s in ["walk me through your FinFET project", "so tell me about HBM", "what is EUV lithography",

@@ -52,6 +52,8 @@ ap.add_argument("--model", default="sonnet", help="Claude model alias: sonnet | 
 ap.add_argument("--threshold", type=float, default=0.006,
                 help="min loudness counted as speech (raise if noise triggers it)")
 ap.add_argument("--name", default="", help="your name (helps Claude speak as you)")
+ap.add_argument("--no-warm", action="store_true",
+                help="skip the warm-up Claude call at launch and when idle")
 ARGS = ap.parse_args()
 
 # ---------------------------------------------------------------- helpers
@@ -269,6 +271,7 @@ class Claude:
         self.proc = None
         self.lock = threading.Lock()
         self.gen = 0
+        self.last_call = 0.0
         # The system prompt goes in a file, not on the command line: when `claude` is the npm
         # shim (claude.cmd), cmd.exe cuts arguments at the first newline, which silently dropped
         # every flag after the prompt - including the JSON output format - so no answer appeared.
@@ -283,6 +286,37 @@ class Claude:
                 "--system-prompt-file", self.prompt_file, "--no-session-persistence",
                 "--strict-mcp-config", "--setting-sources", "",
                 "--output-format", "stream-json", "--verbose", "--include-partial-messages"]
+
+    WARM_EVERY = 240   # seconds; Claude's prompt cache lasts about 5 minutes
+
+    def _message(self, body):
+        """Same document prefix for every call, so a warm-up primes the cache real questions use."""
+        return f"<user_documents>\n{self.docs or '(no documents loaded)'}\n</user_documents>\n\n" + body
+
+    def warm_up(self):
+        """One throwaway call at launch (and again when idle) so the first real answer is not
+        slowed by sign-in refresh, process start-up and an empty prompt cache."""
+        def go():
+            self.last_call = time.time()
+            try:
+                p = subprocess.Popen(self.command(), stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL, text=True, encoding="utf-8", cwd=HERE,
+                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                p.stdin.write(self._message("This is a warm-up call. Reply with OK only.\n"))
+                p.stdin.close()
+                p.wait(timeout=120)
+            except Exception:
+                pass
+        threading.Thread(target=go, daemon=True).start()
+
+    def keep_warm(self):
+        """Re-warm only while no question has been asked for WARM_EVERY seconds."""
+        def loop():
+            while True:
+                time.sleep(15)
+                if time.time() - self.last_call > self.WARM_EVERY:
+                    self.warm_up()
+        threading.Thread(target=loop, daemon=True).start()
 
     def cancel(self):
         """Disown whatever is running, e.g. because a prepared answer was just shown."""
@@ -302,7 +336,8 @@ class Claude:
 
     def _run(self, gen, transcript, prior_answers, typed_question):
         who = f"The user's name is {ARGS.name}.\n" if ARGS.name else ""
-        msg = (f"<user_documents>\n{self.docs or '(no documents loaded)'}\n</user_documents>\n\n"
+        self.last_call = time.time()
+        msg = self._message(
                f"{who}"
                f"<recent_suggestions_you_gave>\n{prior_answers or '(none)'}\n</recent_suggestions_you_gave>\n\n"
                f"<live_transcript_of_other_people>\n{transcript or '(nothing heard yet)'}\n"
@@ -630,7 +665,11 @@ def main():
     transcriber = Transcriber(audio_q, hint)
 
     root = tk.Tk()
-    app = App(root, Claude(exe, docs), listener, names, index)
+    claude = Claude(exe, docs)
+    if not ARGS.no_warm:
+        claude.warm_up()
+        claude.keep_warm()
+    app = App(root, claude, listener, names, index)
     listener.start()
     transcriber.start()
 
