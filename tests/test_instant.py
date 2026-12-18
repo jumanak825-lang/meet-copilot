@@ -22,10 +22,10 @@ def title(text, spoken=True):
 
 class Coverage(unittest.TestCase):
     def test_cards_loaded_and_personal_ones_held_back(self):
-        self.assertEqual(len(ALL.cards), 115)
+        self.assertEqual(len(ALL.cards), 116)
         personal = [c["t"] for c in ALL.cards if c.get("p")]
         self.assertEqual(len(personal), 6, personal)
-        self.assertEqual(len(INDEX.cards), 109)
+        self.assertEqual(len(INDEX.cards), 110)
 
     def test_content_of_the_reference_links(self):
         """What the BCCI links actually teach: each question reaches the card that covers it."""
@@ -50,6 +50,12 @@ class Coverage(unittest.TestCase):
             "what is the difference between a list and a tuple": "Python data types and language basics",
             "what are args and kwargs": "Python data types and language basics",
             "relative versus absolute path": "How do you move around the filesystem and manage files?",
+            "what does pwd do": "What do the basic Linux commands do?",
+            "how do you find a file in linux": "What do the basic Linux commands do?",
+            "how do you check disk space": "What do the basic Linux commands do?",
+            "what does whoami do": "What do the basic Linux commands do?",
+            "what does chmod do": "File permissions and ownership in Linux",
+            "how do you kill a process": "How do you manage processes and jobs on Linux?",
         }
         for ask, want in cases.items():
             with self.subTest(ask=ask):

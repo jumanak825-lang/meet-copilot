@@ -2614,5 +2614,40 @@
    "class Lot: def __init__(self, id): self.id = id"
   ],
   "f": "Follow-up: when would you use a tuple instead of a list?"
+ },
+ {
+  "c": "LINUX",
+  "t": "What do the basic Linux commands do?",
+  "q": [
+   "basic linux commands",
+   "what does pwd do",
+   "find a file",
+   "search for a file",
+   "disk space",
+   "check disk space",
+   "df",
+   "du",
+   "whoami",
+   "hostname",
+   "which",
+   "history",
+   "clear",
+   "more",
+   "xargs",
+   "sudo",
+   "ln",
+   "tar",
+   "what does each command do",
+   "linux command meaning"
+  ],
+  "a": "pwd prints the current folder; ls lists it; cd changes it. mkdir and rmdir make and remove folders; touch makes an empty file; cp copies, mv moves or renames, rm deletes. cat prints a file, less and more page through it, head and tail show its start and end. grep searches inside files; find searches for files by name, size or age. df shows free disk space per drive and du shows how much a folder uses. whoami gives your user, hostname the machine, which where a command lives, history your past commands, clear wipes the screen, sudo runs as administrator, ln -s makes a shortcut, tar packs and unpacks archives, and xargs turns a list into arguments.",
+  "k": [
+   "pwd, ls, cd; mkdir, rmdir, touch; cp, mv, rm",
+   "cat, less, more, head, tail; grep inside files; find . -name '*.log' for files",
+   "df -h free space per disk; du -sh folder for its size",
+   "whoami, hostname, which python, history, clear, sudo",
+   "ln -s target link; tar -czvf out.tgz dir and tar -xzvf out.tgz; find . -name '*.tmp' | xargs rm"
+  ],
+  "f": "Follow-up: the disk is full. Which commands find what filled it?"
  }
 ]
